@@ -913,6 +913,7 @@
   function cropPhoto(crop) {
     var c = (crop || '').toLowerCase();
     if (/طماطم|tomato/.test(c)) return { src: 'assets/img/tomatoes.jpg', credit: 'PHOTO · SERJAN MIDILI / UNSPLASH' };
+    if (/فلفل|pepper|شطة|chilli/.test(c)) return { src: 'assets/img/peppers.jpg', credit: 'PHOTO · WILFREDO RODRÍGUEZ · CC0' };
     if (/بصل|onion/.test(c)) return { src: 'assets/img/onions.jpg', credit: 'PHOTO · GAURAV DHWAJ KHADKA · CC BY-SA 4.0' };
     return null;
   }
