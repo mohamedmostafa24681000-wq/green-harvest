@@ -208,6 +208,55 @@ body.dark .hero-photo img,body.dark .band img,body.dark .market-img img{filter:b
   .reveal.in{opacity:1}
 }
 
+
+/* ===== الأخضر كعلامة تجارية: مساحات كبيرة، مش صبغة ===== */
+:root{--brand:#14532D;--on-brand:#FAFAF6;--brand-rule:#FAFAF6;--brand-muted:#CFE3D4}
+body.dark{--brand:#1B6B3A;--on-brand:#F4F3EA;--brand-rule:#F4F3EA;--brand-muted:#CDE6D3}
+
+/* الهيدر: بلوك أخضر صريح */
+.topbar{background:var(--brand);border-bottom:2px solid var(--brand-rule);backdrop-filter:none}
+.topbar .brand,.topbar .brand .en{color:var(--on-brand)}
+.topbar .logo{background:var(--on-brand);color:var(--brand);border:0}
+.topbar .navlinks a{color:var(--brand-muted)}
+.topbar .navlinks a:hover{color:var(--on-brand)}
+.topbar .iconbtn,.topbar .langbtn{background:transparent;color:var(--on-brand);border:1.5px solid var(--brand-rule);box-shadow:none}
+.topbar .authbtn{background:var(--on-brand);color:var(--brand);border:1.5px solid var(--on-brand);box-shadow:none}
+
+/* الهيرو: مساحة خضراء كبيرة بنص كريمي */
+.hero{background:var(--brand);color:var(--on-brand);border-bottom:2px solid var(--brand-rule)}
+.hero h1,.hero h1 span{color:var(--on-brand)}
+.hero p{color:var(--brand-muted)}
+.hero .eyebrow{background:transparent;color:var(--on-brand);border:1.5px solid var(--brand-rule)}
+.hero .outline{background:transparent;color:var(--on-brand);border:1.5px solid var(--brand-rule);box-shadow:none}
+.hero .primary{background:var(--on-brand);color:var(--brand);border:1.5px solid var(--on-brand);box-shadow:3px 3px 0 #0b2a18}
+
+/* شريط أخضر عريض تحت في الصفحة (الأكاديمية) */
+.academy{background:var(--brand);color:var(--on-brand);border:1.5px solid var(--brand);border-radius:var(--r-card);box-shadow:4px 4px 0 #0b2a18}
+.academy h2,.academy b,.academy p{color:var(--on-brand)}
+.academy p{color:var(--brand-muted)}
+.academy .outline,.academy .primary{background:var(--on-brand);color:var(--brand);border:1.5px solid var(--on-brand)}
+
+/* الأزرار و الحالات بالأخضر */
+.primary,.smallbtn{background:var(--brand);color:var(--on-brand);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.primary:hover,.smallbtn:hover{filter:none;transform:none}
+.primary:active,.smallbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.badge.ok{background:var(--brand);color:var(--on-brand);border-color:var(--ink)}
+.st-accepted{background:var(--brand);color:var(--on-brand)}
+.bottomnav a.active{background:var(--brand);color:var(--on-brand)}
+.mic{background:var(--brand);color:var(--on-brand);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+
+/* لوحة الأسعار: إطار حبر على ورق، الرقم أخضر */
+.price{color:var(--brand)}
+body.dark .price{color:var(--on-brand)}
+.stat b{color:var(--brand)}
+body.dark .stat b{color:var(--on-brand)}
+
+/* الهيرو على الديسكتوب: ارتفاع معقول + لوحة سعر تتداخل 12px */
+@media(min-width:851px){
+  .hero-photo img{aspect-ratio:auto;max-height:520px;height:520px}
+  .hero-art{min-height:0}
+}
+
 </style>
 </head>
 <body>
