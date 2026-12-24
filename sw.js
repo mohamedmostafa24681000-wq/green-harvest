@@ -2,7 +2,7 @@
 const VERSION = 'gh-v47-20261224-followoff';
 const SHELL = [
   './',
-  './index.html',
+  './index.php',
   './assets/app.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
@@ -28,6 +28,6 @@ self.addEventListener('fetch', (e) => {
       const copy = res.clone();
       caches.open(VERSION).then((c) => c.put(e.request, copy)).catch(() => {});
       return res;
-    }).catch(() => caches.match(e.request).then((r) => r || caches.match('./index.html')))
+    }).catch(() => caches.match(e.request).then((r) => r || caches.match('./index.php')))
   );
 });

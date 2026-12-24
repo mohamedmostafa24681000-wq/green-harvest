@@ -1,0 +1,38 @@
+<section class="section" id="doctor" style="background:var(--surface2)"><div class="wrap">
+  <div class="section-head ruled">
+    <div class="ruleline"><span class="kicker">YOUR DIGITAL FARM COMPANION</span><span class="ledgerline count">AI</span></div>
+    <h2 data-ar="اسأل طبيب النبات" data-en="Ask the Plant Doctor">اسأل طبيب النبات</h2>
+    <p data-ar="صوّر النبات أو اشرح اللي ملاحظه بصوتك. التحليل رأي مبدئي بالذكاء الاصطناعي، مش تشخيص زراعي." data-en="Photograph the plant or describe it by voice. The analysis is an AI first opinion, not a diagnosis.">صوّر النبات أو اشرح اللي ملاحظه بصوتك. التحليل رأي مبدئي بالذكاء الاصطناعي، مش تشخيص زراعي.</p>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <h3 class="h3icon"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span data-ar="افحص صورة النبات" data-en="Scan a plant photo">افحص صورة النبات</span></h3>
+      <p data-ar="اختار صورة واضحة للورقة أو الساق أو الثمرة." data-en="Choose a clear photo of the leaf, stem or fruit.">اختار صورة واضحة للورقة أو الساق أو الثمرة.</p>
+      <label class="upload">
+        <input type="file" id="plantImage" accept="image/*">
+        <div style="font-size:35px">＋</div>
+        <b data-ar="اضغط لاختيار صورة" data-en="Tap to choose a photo">اضغط لاختيار صورة</b>
+        <div class="hint" data-ar="JPG أو PNG من كاميرا الموبايل" data-en="JPG or PNG from your phone camera">JPG أو PNG من كاميرا الموبايل</div>
+      </label>
+      <div id="preview" style="margin-top:12px"></div>
+      <label data-ar="اسم المحصول (اختياري)" data-en="Crop name (optional)">اسم المحصول (اختياري)</label>
+      <input id="plantCrop" placeholder="مثلاً: طماطم">
+      <button class="primary" id="diagnoseBtn" style="width:100%;margin-top:14px" data-ar="حلّل الصورة" data-en="Analyze photo">حلّل الصورة</button>
+      <div class="result" id="diagnosis" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <h3 class="h3icon"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span data-ar="اتكلم مع المساعد" data-en="Talk to the assistant">اتكلم مع المساعد</span></h3>
+      <p data-ar="اكتب سؤالك أو اضغط الميكروفون واتكلم." data-en="Type your question or tap the microphone.">اكتب سؤالك أو اضغط الميكروفون واتكلم.</p>
+      <div class="chatlog" id="chatlog">
+        <div class="bubble bot" data-ar="أهلاً بيك! احكيلي عن المحصول أو المشكلة اللي ملاحظها." data-en="Welcome! Tell me about your crop or what you noticed.">أهلاً بيك! احكيلي عن المحصول أو المشكلة اللي ملاحظها.</div>
+      </div>
+      <div class="chatcontrols">
+        <input id="chatInput" placeholder="اكتب سؤالك هنا..." aria-label="message">
+        <button class="smallbtn" id="sendChat" data-ar="إرسال" data-en="Send">إرسال</button>
+        <button class="smallbtn" id="micBtn" title="voice"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span></button>
+        <button class="smallbtn" id="stopSpeakBtn" title="stop">⏹</button>
+      </div>
+      <div class="hint" style="margin-top:9px" data-ar="اضغط زر السماع بجانب أي رد. الإدخال الصوتي محتاج Chrome." data-en="Tap the listen button beside a reply. Voice input needs Chrome.">اضغط زر السماع بجانب أي رد. الإدخال الصوتي محتاج Chrome.</div>
+    </div>
+  </div>
+</div></section>

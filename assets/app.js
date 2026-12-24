@@ -275,6 +275,7 @@
       renderAuthButton();
       applyRoleSurface();
       toast(state.lang === 'en' ? 'Account created' : 'تم إنشاء الحساب');
+      if (document.body.dataset.page === 'login.php') { setTimeout(function () { location.href = 'account.php'; }, 700); return; }
       var otp = res.otp || {};
       if (otp.sent) {
         openAuth('otp');
@@ -1082,22 +1083,16 @@
 
   /* ---------- شريط التنقل السفلي: القسم الحالي ---------- */
   function markActiveNav() {
-    var links = document.querySelectorAll('.bottomnav a');
-    if (!links.length) return;
-    var ids = ['home', 'doctor', 'market', 'charity'];
-    var current = 'home';
-    for (var i = 0; i < ids.length; i++) {
-      var n = ids[i] === 'home' ? null : $(ids[i]);
-      if (!n) continue;
-      if (n.getBoundingClientRect().top <= 120) current = ids[i];
-    }
-    for (var j = 0; j < links.length; j++) {
-      var href = links[j].getAttribute('href') || '';
-      var key = href === '#' || href === '' ? 'home' : href.replace('#', '');
-      if (key === current) links[j].classList.add('active');
-      else links[j].classList.remove('active');
-    }
+    // التنقل بقى بين صفحات حقيقية: الحالة النشطة بتيجي من السيرفر، و بنأكدها هنا بالرابط
+    var path = (location.pathname.split('/').pop() || 'index.php');
+    document.querySelectorAll('.navlinks a, .bottomnav a').forEach(function (a) {
+      var href = (a.getAttribute('href') || '').split('/').pop();
+      var on = href === path;
+      a.classList.toggle('active', on && a.closest('.navlinks') !== null);
+      a.classList.toggle('on', on && a.closest('.bottomnav') !== null);
+    });
   }
+
 
   /* ---------- السوق ---------- */
   function loadListings() {

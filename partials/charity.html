@@ -1,0 +1,33 @@
+<section class="section" id="charity" style="background:var(--surface2)"><div class="wrap">
+  <div class="section-head ruled">
+    <div class="ruleline"><span class="kicker">HARVEST WITH HEART</span><span class="ledgerline count" id="charityCount">—</span></div>
+    <h2><span id="charityHeadFarmer" data-ar="فائض محصولك ممكن يفرق" data-en="Your surplus can make a difference">فائض محصولك ممكن يفرق</span><span id="charityHeadPublic" style="display:none" data-ar="جمعيات بتستلم فائض المحاصيل" data-en="Charities that take surplus produce">جمعيات بتستلم فائض المحاصيل</span></h2>
+    <p><span id="charitySubFarmer" data-ar="اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع." data-en="Connect surplus produce with charities and community food initiatives.">اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع.</span><span id="charitySubPublic" style="display:none" data-ar="شوف الجمعيات القريبة منك ونقاط الاستلام، والفلاحين اللي بيوصلوا لها الفائض." data-en="See nearby charities and collection points, and the farmers who bring them surplus.">شوف الجمعيات القريبة منك ونقاط الاستلام، والفلاحين اللي بيوصلوا لها الفائض.</span></p>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <h3 class="h3icon"><span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span data-ar="الجمعيات ونقاط الاستلام" data-en="Charities &amp; collection points">الجمعيات ونقاط الاستلام</span></h3>
+      <div class="mapbox-real"><div id="charityMap"></div></div>
+      <button class="smallbtn" id="locateBtn" style="margin-top:12px" data-ar="اعرف موقعي و أقرب جمعية" data-en="Find my location"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>اعرف موقعي و أقرب جمعية</button>
+      <div class="weather-strip" id="weatherStrip"></div>
+      <figure class="band reveal-img"><img src="assets/img/field.jpg" alt="حقل بطاطس، صورة أرشيفية" loading="lazy" width="1200" height="469"><figcaption class="ledgerline">ARCHIVE FIELD c.1945 · PUBLIC DOMAIN / UNSPLASH</figcaption></figure>
+      <div class="charity-list" id="charityList"></div>
+      <div class="notice" style="margin-top:14px" data-ar="الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية." data-en="Real charities are published only after their data is verified and they confirm they accept produce. Rows marked demo are not real organisations.">الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية.</div>
+    </div>
+    <div class="panel" id="donationPanel">
+      <h3 data-ar="جهّز طلب التبرع" data-en="Prepare a donation offer">جهّز طلب التبرع</h3>
+      <label data-ar="نوع المحصول" data-en="Crop type">نوع المحصول</label>
+      <input id="donCrop" placeholder="مثلاً: بطاطس">
+      <label data-ar="الكمية التقريبية" data-en="Approximate quantity">الكمية التقريبية</label>
+      <input id="donQty" placeholder="مثلاً: 100 كيلو">
+      <label data-ar="المنطقة" data-en="Area">المنطقة</label>
+      <input id="donArea" placeholder="المركز / القرية">
+      <label data-ar="الجمعية (اختياري)" data-en="Charity (optional)">الجمعية (اختياري)</label>
+      <select id="donCharity"><option value="" data-ar="بدون تحديد" data-en="Not selected">بدون تحديد</option></select>
+      <label data-ar="ملاحظات" data-en="Notes">ملاحظات</label>
+      <textarea id="donNote" placeholder="مثلاً: متاح الاستلام يوم الجمعة"></textarea>
+      <button class="primary" id="donBtn" style="width:100%;margin-top:12px" data-ar="سجّل طلب التبرع" data-en="Save donation offer">سجّل طلب التبرع</button>
+      <div id="donResult" class="result"></div>
+    </div>
+  </div>
+</div></section>

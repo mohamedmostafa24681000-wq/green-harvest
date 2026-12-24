@@ -1,0 +1,27 @@
+<section class="section" id="market"><div class="wrap">
+  <div class="section-head ruled">
+    <div class="ruleline"><span class="kicker">FARM TO MARKET</span><span class="ledgerline count"><span data-ar="معروض" data-en="live">معروض</span> <b id="marketCount">0</b></span></div>
+    <h2 data-ar="سوق حصاد أخضر" data-en="Green Harvest Market">سوق حصاد أخضر</h2>
+    <p data-ar="محاصيل معروضة من مزارعين قريبين منك." data-en="Crops listed by farmers near you.">محاصيل معروضة من مزارعين قريبين منك.</p>
+  </div>
+  <div class="filters">
+    <input id="fCrop" placeholder="المحصول" data-ar="المحصول" data-en="Crop" data-attr="placeholder">
+    <select id="fGov">
+      <option value="" data-ar="كل المحافظات" data-en="All governorates">كل المحافظات</option>
+      <option>القاهرة</option><option>الجيزة</option><option>الدقهلية</option><option>الغربية</option>
+      <option>الشرقية</option><option>البحيرة</option><option>المنوفية</option><option>أسيوط</option>
+      <option>سوهاج</option><option>الفيوم</option><option>بني سويف</option><option>الإسكندرية</option>
+      <option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option>
+      <option>السويس</option><option>شمال سيناء</option><option>جنوب سيناء</option><option>مطروح</option>
+      <option>البحر الأحمر</option><option>الوادي الجديد</option><option>قنا</option><option>الأقصر</option>
+      <option>أسوان</option><option>المنيا</option>
+    </select>
+    <input id="fSearch" placeholder="ابحث بالمنطقة" data-ar="ابحث بالمنطقة" data-en="Search by area" data-attr="placeholder">
+    <button class="primary" id="marketSearchBtn" data-ar="بحث" data-en="Search">بحث</button>
+    <button class="outline" id="newListingBtn" data-ar="أضف محصولك" data-en="List your harvest">أضف محصولك</button>
+    <button class="outline" id="followFilterBtn" style="display:none" data-ar="متابعاتي" data-en="Following">متابعاتي</button>
+    <button class="outline" id="ordersBtn" data-ar="طلباتي" data-en="My orders">طلباتي</button>
+    <span class="rolehint" id="farmerHint" data-ar="عرض المحصول والتبرع متاحين لحسابات المزارعين." data-en="Listing a crop and donating surplus are for farmer accounts.">عرض المحصول والتبرع متاحين لحسابات المزارعين.</span>
+  </div>
+  <div class="market-grid" id="marketGrid"></div>
+</div></section>

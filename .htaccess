@@ -1,6 +1,6 @@
 # Green Harvest - إعدادات الأمان على استضافة Apache
 Options -Indexes
-DirectoryIndex index.html
+DirectoryIndex index.php index.html
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

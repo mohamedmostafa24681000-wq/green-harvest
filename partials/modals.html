@@ -1,0 +1,130 @@
+<div class="modal" id="authModal"><div class="modalbox">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 id="authTitle">تسجيل الدخول</h2>
+    <button class="iconbtn" data-close="authModal">×</button>
+  </div>
+  <div id="auth-login">
+    <label data-ar="رقم الموبايل" data-en="Phone">رقم الموبايل</label>
+    <input id="loginPhone" inputmode="tel" placeholder="01xxxxxxxxx">
+    <label data-ar="كلمة السر" data-en="Password">كلمة السر</label>
+    <input id="loginPass" type="password">
+    <div class="modal-actions">
+      <button class="primary" id="loginBtn" data-ar="دخول" data-en="Sign in">دخول</button>
+      <button class="outline" id="toRegister" data-ar="حساب جديد" data-en="Create account">حساب جديد</button>
+    </div>
+  </div>
+  <div id="auth-register" style="display:none">
+    <label data-ar="اسمك" data-en="Your name">اسمك</label>
+    <input id="regName">
+    <label data-ar="رقم الموبايل" data-en="Mobile number">رقم الموبايل</label>
+    <input id="regPhone" inputmode="tel" placeholder="01xxxxxxxxx">
+    <label data-ar="الإيميل (للتحقق)" data-en="Email (for verification)">الإيميل (للتحقق)</label>
+    <input id="regEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" placeholder="you@example.com">
+    <div class="fieldhint" id="emailHint" aria-live="polite"></div>
+    <label data-ar="كلمة السر" data-en="Password">كلمة السر</label>
+    <input id="regPass" type="password">
+    <label data-ar="نوع الحساب" data-en="Account type">نوع الحساب</label>
+    <select id="regRole">
+      <option value="" selected data-ar="اختار نوع الحساب" data-en="Choose account type">اختار نوع الحساب</option>
+      <option value="farmer" data-ar="فلاح / مزارع" data-en="Farmer">فلاح / مزارع</option>
+      <option value="buyer" data-ar="مشتري" data-en="Buyer">مشتري</option>
+      <option value="charity" data-ar="جمعية خيرية" data-en="Charity">جمعية خيرية</option>
+    </select>
+    <div class="modal-actions">
+      <button class="primary" id="regBtn" data-ar="إنشاء الحساب" data-en="Create account">إنشاء الحساب</button>
+      <button class="outline" id="toLogin" data-ar="عندي حساب" data-en="I have an account">عندي حساب</button>
+    </div>
+  </div>
+  <div id="auth-otp" style="display:none">
+    <p class="small muted"><span data-ar="الرقم:" data-en="Number:">الرقم:</span> <b id="otpPhone"></b></p>
+    <p class="small" id="otpInfo"></p>
+    <button class="outline" id="otpSendBtn" style="width:100%" data-ar="ابعت كود التحقق" data-en="Send verification code">ابعت كود التحقق</button>
+    <div id="otpStep2" style="margin-top:12px">
+      <label data-ar="الكود (6 أرقام)" data-en="Code (6 digits)">الكود (6 أرقام)</label>
+      <input id="otpCode" inputmode="numeric" maxlength="6">
+      <div class="modal-actions">
+        <button class="primary" id="otpVerifyBtn" data-ar="تأكيد" data-en="Verify">تأكيد</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:12px" data-ar="لو مش عارف تستلم الكود، كلّم فريق المنصة." data-en="If you cannot receive the code, contact the team.">لو مش عارف تستلم الكود، كلّم فريق المنصة.</p>
+  </div>
+  <div class="err" id="authErr"></div>
+</div></div>
+
+<div class="modal" id="accountModal"><div class="modalbox">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 data-ar="حسابي" data-en="My account">حسابي</h2>
+    <button class="iconbtn" data-close="accountModal">×</button>
+  </div>
+  <p><b id="accName"></b></p>
+  <p class="small muted"><span data-ar="الموبايل:" data-en="Phone:">الموبايل:</span> <span id="accPhone"></span></p>
+  <p class="small muted"><span data-ar="النوع:" data-en="Role:">النوع:</span> <span id="accRole"></span></p>
+  <p class="small muted"><span data-ar="الرقم متحقق:" data-en="Phone verified:">الرقم متحقق:</span> <span id="accVerified"></span></p>
+  <div id="waBox" style="display:none;margin-top:14px;padding:12px;border-radius:14px;background:var(--surface2)">
+    <a id="waConfirm" class="outline" href="#" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none" data-ar="تأكيد سريع على واتساب" data-en="Quick hello on WhatsApp">تأكيد سريع على واتساب</a>
+    <p class="small muted" style="margin:8px 0 0" data-ar="ده مجرد تواصل مع الفريق — مش تحقق رسمي من الرقم." data-en="This just opens a chat with the team — it is not phone verification.">ده مجرد تواصل مع الفريق — مش تحقق رسمي من الرقم.</p>
+  </div>
+  <div class="modal-actions">
+    <div id="adminStatus" class="admin-status" style="display:none">
+      <div class="ledgerline" style="margin-bottom:6px">حالة الخدمات · ADMIN</div>
+      <div class="status-row"><span data-ar="الذكاء الاصطناعي" data-en="AI">الذكاء الاصطناعي</span><span class="badge off" id="stAi">…</span></div>
+      <div class="status-row"><span data-ar="الطقس" data-en="Weather">الطقس</span><span class="badge off" id="stWeather">…</span></div>
+      <div class="status-row"><span data-ar="قاعدة البيانات" data-en="Database">قاعدة البيانات</span><span class="badge off" id="stDb">…</span></div>
+      <div class="status-row"><span data-ar="التحقق من الرقم" data-en="Phone verification">التحقق من الرقم</span><span class="badge off" id="stOtp">…</span></div>
+    </div>
+    <button class="outline" id="roleUpgradeBtn" style="display:none" data-ar="حوّل حسابي لمزارع" data-en="Switch my account to farmer">حوّل حسابي لمزارع</button>
+    <button class="outline" id="accVerifyBtn" data-ar="تأكيد الرقم" data-en="Verify phone">تأكيد الرقم</button>
+    <button class="outline" id="logoutBtn" data-ar="خروج" data-en="Log out">خروج</button>
+  </div>
+</div></div>
+
+<div class="modal" id="listingModal"><div class="modalbox">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 data-ar="أضف محصولك" data-en="List your harvest">أضف محصولك</h2>
+    <button class="iconbtn" data-close="listingModal">×</button>
+  </div>
+  <label data-ar="المحصول" data-en="Crop">المحصول</label><input id="lCrop" placeholder="مثلاً: طماطم">
+  <label data-ar="الكمية (كيلو)" data-en="Quantity (kg)">الكمية (كيلو)</label><input id="lQty" type="number" min="1" step="0.5">
+  <label data-ar="السعر للكيلو (ج.م)" data-en="Price per kg (EGP)">السعر للكيلو (ج.م)</label><input id="lPrice" type="number" min="0" step="0.25">
+  <label data-ar="المحافظة" data-en="Governorate">المحافظة</label>
+  <select id="lGov">
+    <option>القاهرة</option><option>الجيزة</option><option>الدقهلية</option><option>الغربية</option>
+    <option>الشرقية</option><option>البحيرة</option><option>المنوفية</option><option>أسيوط</option>
+    <option>سوهاج</option><option>الفيوم</option><option>بني سويف</option><option>الإسكندرية</option>
+    <option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option>
+    <option>السويس</option><option>مطروح</option><option>البحر الأحمر</option><option>الوادي الجديد</option>
+    <option>قنا</option><option>الأقصر</option><option>أسوان</option><option>المنيا</option>
+  </select>
+  <label data-ar="المركز / القرية" data-en="Area">المركز / القرية</label><input id="lArea">
+  <label data-ar="وصف قصير" data-en="Short description">وصف قصير</label><textarea id="lDesc"></textarea>
+  <div class="modal-actions"><button class="primary" id="saveListingBtn" data-ar="انشر" data-en="Publish">انشر</button></div>
+  <div class="err" id="listingErr"></div>
+</div></div>
+
+<div class="modal" id="orderModal"><div class="modalbox">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 id="orderTitle"></h2>
+    <button class="iconbtn" data-close="orderModal">×</button>
+  </div>
+  <input type="hidden" id="orderListingId">
+  <p class="small muted" id="orderMax"></p>
+  <label data-ar="الكمية المطلوبة (كيلو)" data-en="Quantity (kg)">الكمية المطلوبة (كيلو)</label>
+  <input id="orderQty" type="number" min="0.5" step="0.5">
+  <label data-ar="ملاحظة للبائع" data-en="Note to seller">ملاحظة للبائع</label>
+  <textarea id="orderNote"></textarea>
+  <div class="modal-actions"><button class="primary" id="submitOrderBtn" data-ar="ابعت الطلب" data-en="Send order">ابعت الطلب</button></div>
+  <div class="err" id="orderErr"></div>
+</div></div>
+
+<div class="modal" id="ordersModal"><div class="modalbox">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 data-ar="طلباتي" data-en="My orders">طلباتي</h2>
+    <button class="iconbtn" data-close="ordersModal">×</button>
+  </div>
+  <div class="tabs" id="ordersTabs">
+    <button id="tabIncoming" class="on" onclick="ghOrdersTab('in')" data-ar="طلبات جاية" data-en="Incoming">طلبات جاية</button>
+    <button id="tabOutgoing" onclick="ghOrdersTab('out')" data-ar="طلباتي أنا" data-en="My orders">طلباتي أنا</button>
+  </div>
+  <div id="ordersIn"></div>
+  <div id="ordersOut" style="display:none"></div>
+</div></div>
