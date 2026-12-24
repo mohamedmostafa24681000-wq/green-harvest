@@ -480,6 +480,238 @@
     try { r.start(); } catch (e) { toast(t('voiceUnsupported'), 'warn'); }
   }
 
+  /* ---------- التحكم الصوتي على مستوى الموقع ----------
+     الكلام الحر بيتبعت للسيرفر (ai/intent) اللي بيحوّله لأمر منظم
+     بـGemini، و هنا بننفّذ الأمر و بنأكد بصوت. */
+
+  var cmdRecog = null;
+
+  function hud(show, main, sub) {
+    var h = $('voiceHud');
+    if (!h) return;
+    if (!show) { h.classList.remove('show'); return; }
+    var m = $('voiceHudMain'), s = $('voiceHudSub');
+    if (m) m.textContent = main || '';
+    if (s) s.textContent = sub || '';
+    h.classList.add('show');
+  }
+
+  function currentSection() {
+    var ids = ['doctor', 'market', 'charity', 'features'];
+    var best = 'home', bestD = 1e9;
+    ids.forEach(function (id) {
+      var n = $(id);
+      if (!n) return;
+      var d = Math.abs(n.getBoundingClientRect().top);
+      if (d < bestD) { bestD = d; best = id; }
+    });
+    return best;
+  }
+
+  function screenSummary() {
+    var parts = [];
+    parts.push('محاصيل معروضة: ' + state.listings.length);
+    if (state.user) parts.push('مستخدم داخل: ' + state.user.name + (state.user.phone_verified ? ' (الرقم متحقق)' : ''));
+    var cl = $('charityList');
+    if (cl) parts.push('جمعيات ظاهرة: ' + cl.children.length);
+    var mk = $('marketCount');
+    if (mk) parts.push('العداد المكتوب: ' + mk.textContent);
+    return parts.join(' | ');
+  }
+
+  function startCommand() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast(t('voiceUnsupported'), 'warn'); return; }
+    if (!state.meta) { toast(state.lang === 'en' ? 'Still loading. Try again in a second.' : 'لسه بحمّل. جرّب بعد ثانية.', 'warn'); return; }
+    if (!state.meta.features || !state.meta.features.ai.configured) {
+      var msg = state.lang === 'en'
+        ? 'Voice control needs the AI assistant, and no Gemini key is set on the server yet. The mic inside the chat box still writes what you say.'
+        : 'التحكم بالصوت محتاج المساعد الذكي، و مفتاح Gemini مش متضاف على السيرفر لسه. المايك اللي جوه الشات لسه بيكتب اللي بتقوله.';
+      toast(msg, 'warn');
+      speak(msg);
+      return;
+    }
+    if (cmdRecog) { try { cmdRecog.abort(); } catch (e) {} cmdRecog = null; }
+    var r = new SR();
+    r.lang = state.lang === 'ar' ? 'ar-EG' : 'en-US';
+    r.interimResults = false;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    var btn = $('voiceCmdBtn');
+    if (btn) btn.classList.add('listening');
+    hud(true, state.lang === 'en' ? 'Listening…' : 'بسمعك…', state.lang === 'en' ? 'Say what you want to do' : 'قول عايز تعمل إيه');
+    r.onresult = function (e) {
+      var said = e.results[0][0].transcript;
+      hud(true, said, state.lang === 'en' ? 'Working on it…' : 'بفهم الأمر…');
+      sendIntent(said);
+    };
+    r.onerror = function (ev) {
+      hud(false);
+      if (btn) btn.classList.remove('listening');
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast(t('micDenied'), 'err');
+      else if (ev.error === 'no-speech') toast(state.lang === 'en' ? 'I did not hear anything.' : 'مسِمتش حاجة. جرّب تاني.', 'warn');
+      else if (ev.error !== 'aborted') toast(state.lang === 'en' ? 'Voice error: ' + ev.error : 'مشكلة في الصوت: ' + ev.error, 'err');
+    };
+    r.onend = function () { if (btn) btn.classList.remove('listening'); };
+    cmdRecog = r;
+    try { r.start(); } catch (e) { hud(false); toast(t('voiceUnsupported'), 'warn'); }
+  }
+
+  function sendIntent(said) {
+    api('ai/intent', {
+      method: 'POST',
+      body: { transcript: said, lang: state.lang, page: currentSection(), screen: screenSummary() }
+    }).then(function (res) {
+      if (!res.ok) {
+        hud(false);
+        var msg = failMessage(res);
+        toast(msg, 'err');
+        speak(msg);
+        return;
+      }
+      hud(true, said, res.say);
+      runVoiceIntent(res);
+      speak(res.say);
+      setTimeout(function () { hud(false); }, 2800);
+    });
+  }
+
+  function scrollToId(id) {
+    if (id === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var n = $(id);
+    if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function pickGov(selectId, gov) {
+    var s = $(selectId);
+    if (!s || !gov) return false;
+    var want = String(gov).trim();
+    for (var i = 0; i < s.options.length; i++) {
+      var o = s.options[i];
+      var txt = (o.textContent || '').trim();
+      if (txt === want || txt.indexOf(want) >= 0 || want.indexOf(txt) >= 0) {
+        s.value = o.value;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function findListing(p) {
+    var id = p.listing_id ? parseInt(p.listing_id, 10) : 0;
+    if (id) {
+      for (var i = 0; i < state.listings.length; i++) if (state.listings[i].id === id) return state.listings[i];
+    }
+    var crop = (p.crop || '').trim().toLowerCase();
+    if (!crop) return state.listings[0] || null;
+    for (var j = 0; j < state.listings.length; j++) {
+      if ((state.listings[j].crop || '').toLowerCase().indexOf(crop) >= 0) return state.listings[j];
+    }
+    return null;
+  }
+
+  function runVoiceIntent(res) {
+    var p = res.params || {};
+    switch (res.action) {
+      case 'navigate':
+        scrollToId(p.target || 'home');
+        break;
+
+      case 'filter_market':
+        if ($('fCrop')) $('fCrop').value = p.crop || '';
+        pickGov('fGov', p.governorate);
+        scrollToId('market');
+        loadListings();
+        break;
+
+      case 'open_listing': {
+        var l = findListing(p);
+        scrollToId('market');
+        if (l) openOrder(l);
+        else toast(state.lang === 'en' ? 'No matching crop on the market right now.' : 'مفيش محصول مطابق معروض دلوقتي.', 'warn');
+        break;
+      }
+
+      case 'publish_crop':
+        scrollToId('market');
+        openListingForm();
+        if ($('listingModal') && $('listingModal').classList.contains('show')) {
+          if (p.crop) $('lCrop').value = p.crop;
+          if (p.quantity_kg) $('lQty').value = p.quantity_kg;
+          if (p.price_per_kg) $('lPrice').value = p.price_per_kg;
+          pickGov('lGov', p.governorate);
+          if (p.area) $('lArea').value = p.area;
+          if (p.note) $('lDesc').value = p.note;
+        }
+        break;
+
+      case 'order_crop': {
+        var lo = findListing(p);
+        scrollToId('market');
+        if (lo) {
+          openOrder(lo);
+          if (p.quantity_kg && $('orderQty')) $('orderQty').value = p.quantity_kg;
+          if (p.note && $('orderNote')) $('orderNote').value = p.note;
+        } else {
+          toast(state.lang === 'en' ? 'No matching crop on the market right now.' : 'مفيش محصول مطابق معروض دلوقتي.', 'warn');
+        }
+        break;
+      }
+
+      case 'find_charity': {
+        scrollToId('charity');
+        if (p.area && $('donArea')) $('donArea').value = p.area;
+        var list = $('charityList');
+        var first = list && list.querySelector('.charity-card h3, .charity-card b');
+        if (first) speak(first.textContent);
+        break;
+      }
+
+      case 'start_diagnose':
+        scrollToId('doctor');
+        if ($('plantCrop')) $('plantCrop').focus();
+        break;
+
+      case 'ask_assistant':
+        scrollToId('doctor');
+        if ($('chatInput') && p.question) {
+          $('chatInput').value = p.question;
+          sendChat();
+        }
+        break;
+
+      case 'set_language':
+        state.lang = p.lang === 'en' ? 'en' : 'ar';
+        localStorage.setItem('gh_lang', state.lang);
+        applyLang();
+        break;
+
+      case 'set_theme':
+        applyTheme(p.theme === 'dark');
+        break;
+
+      case 'read_screen': {
+        var text = state.lang === 'en'
+          ? 'You are on the ' + currentSection() + ' section. ' + state.listings.length + ' crops are listed.'
+          : 'إنت في قسم ' + currentSection() + '. فيه ' + state.listings.length + ' محصول معروض.';
+        if (state.user) text += state.lang === 'en' ? ' Signed in as ' + state.user.name + '.' : ' داخل باسم ' + state.user.name + '.';
+        speak(text);
+        break;
+      }
+
+      case 'help': {
+        var help = state.lang === 'en'
+          ? 'You can say: show me the market, filter tomatoes, list my crop with quantity and price, order tomatoes, open the nearest charity, or ask the assistant a question.'
+          : 'تقدر تقول: وريني السوق، فلتر الطماطم، اعرض محصولي بكام كيلو و بسعر كام، اطلب طماطم، افتح أقرب جمعية، أو اسأل المساعد سؤال.';
+        speak(help);
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
   /* ---------- السوق ---------- */
   function loadListings() {
     var q = [];

@@ -11,6 +11,7 @@ function gh_ai_routes()
     return [
         'ai/diagnose' => 'gh_ai_diagnose',
         'ai/chat'     => 'gh_ai_chat',
+        'ai/intent'   => 'gh_ai_intent',
     ];
 }
 
@@ -343,4 +344,166 @@ function gh_ai_chat()
     );
 
     gh_ok(['reply' => $answer, 'session_id' => $sessionId, 'model' => $svc['model']]);
+}
+
+/* ============================================================
+ * التحكم الصوتي على مستوى الموقع.
+ * الكلام الحر (عربي مصري) بيتحوّل لأمر منظم بـGemini،
+ * والسيرفر بيتحقق من الأمر قبل ما يرجعه للواجهة.
+ * الأمر نفسه مش بينفّذ أي حاجة حساسة هنا: الواجهة هي اللي بتنفّذ،
+ * والنشر/الطلب بيفضل محتاج تأكيد من المستخدم في الفورم.
+ * ============================================================ */
+
+/** الأوامر المسموحة و الباراميترات المسموحة لكل أمر. */
+function gh_voice_action_schema()
+{
+    return [
+        'navigate'       => ['target'],
+        'filter_market'  => ['crop', 'governorate', 'max_price', 'qty'],
+        'open_listing'   => ['crop', 'listing_id'],
+        'publish_crop'   => ['crop', 'quantity_kg', 'price_per_kg', 'governorate', 'area', 'note'],
+        'order_crop'     => ['crop', 'listing_id', 'quantity_kg', 'note'],
+        'find_charity'   => ['governorate', 'area'],
+        'start_diagnose' => [],
+        'ask_assistant'  => ['question'],
+        'set_language'   => ['lang'],
+        'set_theme'      => ['theme'],
+        'read_screen'    => [],
+        'help'           => [],
+        'unknown'        => [],
+    ];
+}
+
+function gh_ai_intent()
+{
+    gh_require_json_post();
+
+    $svc = gh_service_gemini();
+    if (!$svc['configured']) {
+        gh_not_configured(
+            'gemini',
+            'التحكم بالصوت محتاج المساعد الذكي، و مفتاح Gemini مش متضاف على السيرفر لسه.',
+            'Voice control needs the AI assistant, and no Gemini API key is set on the server yet.'
+        );
+    }
+
+    $user = gh_current_user();
+    $who = gh_ip() . '|' . ($user ? (int) $user['id'] : 'guest');
+    if (!gh_rate_hit('ai_intent', $who, 90, 3600)) {
+        gh_fail('rate_limited', 'أوامر صوتية كتير في وقت قصير. استنى دقيقة و جرّب.', 'Too many voice commands', 429);
+    }
+
+    $text = gh_text(gh_input('transcript'), 400);
+    if (mb_strlen($text) < 1) {
+        gh_fail('validation', 'مسِمتش كلام واضح. جرّب تاني.', 'No transcript received', 422);
+    }
+    $lang = strtolower(gh_text(gh_input('lang'), 4)) === 'en' ? 'en' : 'ar';
+    $page = gh_text(gh_input('page'), 40);
+    $screen = gh_text(gh_input('screen'), 600);
+
+    $system = 'أنت محوّل أوامر صوتية لتطبيق Green Harvest (منصة زراعية مصرية). '
+        . 'بتاخد كلام حر بالعامية المصرية أو الإنجليزي و بتحوّله لأمر منظم في JSON بس، بدون أي كلام تاني. '
+        . "شكل الرد المطلوب حرفياً:\n"
+        . '{"action":"<اسم الأمر>","params":{...},"say":"<جملة قصيرة للمستخدم بلغته>"}' . "\n"
+        . "الأوامر المسموحة و باراميتراتها:\n"
+        . "- navigate: target = home|features|doctor|market|charity|academy|account\n"
+        . "- filter_market: crop (نص)، governorate (نص)، max_price (رقم)، qty (رقم)\n"
+        . "- open_listing: crop (نص) أو listing_id (رقم)\n"
+        . "- publish_crop: crop، quantity_kg (رقم)، price_per_kg (رقم)، governorate، area، note\n"
+        . "- order_crop: crop أو listing_id، quantity_kg (رقم)، note\n"
+        . "- find_charity: governorate، area\n"
+        . "- start_diagnose: بدون باراميترات\n"
+        . "- ask_assistant: question (نص سؤال المستخدم زي ما هو)\n"
+        . "- set_language: lang = ar|en\n"
+        . "- set_theme: theme = dark|light\n"
+        . "- read_screen: بدون باراميترات\n"
+        . "- help: بدون باراميترات\n"
+        . "- unknown: لو الأمر مش واضح أو مش من دول\n"
+        . "قواعد: استخدم أسماء المحاصيل زي ما المستخدم قالها. الأرقام أرقام مش كلام. "
+        . "لو المستخدم قال كمية و سعر، حطهم في publish_crop. "
+        . "لو طلب يشوف أو يشتري محصول معين، استخدم open_listing أو order_crop. "
+        . "لو سأل سؤال زراعي، استخدم ask_assistant و انقل السؤال زي ما هو. "
+        . "لو طلب يغيّر اللغة أو الوضع الليلي، استخدم set_language أو set_theme. "
+        . "جملة say تكون قصيرة (أقل من 12 كلمة) و بنفس لغة المستخدم، و بتقول إنك هتعمل إيه. "
+        . 'لو مش متأكد، ارجع action=unknown و اسأل المستخدم يوضح.';
+
+    $input = [];
+    $ctx = 'الصفحة الحالية: ' . ($page !== '' ? $page : 'home') . "\n";
+    if ($screen !== '') {
+        $ctx .= 'ملخص اللي على الشاشة: ' . $screen . "\n";
+    }
+    $input[] = ['type' => 'text', 'text' => $ctx . 'لغة المستخدم: ' . $lang];
+    $input[] = ['type' => 'text', 'text' => 'كلام المستخدم: ' . $text];
+
+    $res = gh_gemini_call($input, $system, 400, 0.15);
+    if (!$res['ok']) {
+        gh_fail(
+            'upstream_error',
+            'التحكم بالصوت مش شغال دلوقتي: خدمة الذكاء الاصطناعي مش بترد. جرّب تاني بعد شوية.',
+            'Voice control is unavailable: the AI service did not answer.',
+            502,
+            gh_debug() ? ['debug' => $res['error']] : []
+        );
+    }
+
+    $data = gh_extract_json($res['text']);
+    if (!is_array($data)) {
+        gh_fail(
+            'upstream_error',
+            'مقدرناش نفهم الأمر ده. جرّب تقوله بشكل تاني.',
+            'Could not understand that command. Try saying it differently.',
+            502
+        );
+    }
+
+    $schema = gh_voice_action_schema();
+    $action = isset($data['action']) ? strtolower(trim((string) $data['action'])) : 'unknown';
+    if (!isset($schema[$action])) {
+        $action = 'unknown';
+    }
+
+    $params = [];
+    $rawParams = (isset($data['params']) && is_array($data['params'])) ? $data['params'] : [];
+    foreach ($schema[$action] as $key) {
+        if (!array_key_exists($key, $rawParams) || is_array($rawParams[$key])) {
+            continue;
+        }
+        $value = $rawParams[$key];
+        if (in_array($key, ['max_price', 'qty', 'quantity_kg', 'price_per_kg', 'listing_id'], true)) {
+            $num = (float) $value;
+            if ($num > 0 && $num < 1000000) {
+                $params[$key] = $num;
+            }
+        } elseif ($key === 'target') {
+            $target = strtolower(trim((string) $value));
+            $allowed = ['home', 'features', 'doctor', 'market', 'charity', 'academy', 'account'];
+            $params[$key] = in_array($target, $allowed, true) ? $target : 'home';
+        } elseif ($key === 'lang') {
+            $params[$key] = strtolower(trim((string) $value)) === 'en' ? 'en' : 'ar';
+        } elseif ($key === 'theme') {
+            $params[$key] = strtolower(trim((string) $value)) === 'dark' ? 'dark' : 'light';
+        } else {
+            $clean = trim((string) $value);
+            if ($clean !== '') {
+                $params[$key] = mb_substr($clean, 0, 160);
+            }
+        }
+    }
+
+    $say = isset($data['say']) ? gh_text($data['say'], 300) : '';
+    if ($say === '') {
+        $say = $action === 'unknown'
+            ? ($lang === 'en' ? 'I did not get that. Can you say it again?' : 'مش فهمت الأمر. تقوله تاني؟')
+            : ($lang === 'en' ? 'Okay.' : 'تمام.');
+    }
+
+    gh_audit('voice_intent', ['action' => $action], $user ? (int) $user['id'] : null);
+
+    gh_ok([
+        'action' => $action,
+        'params' => (object) $params,
+        'say'    => $say,
+        'heard'  => $text,
+        'model'  => $svc['model'],
+    ]);
 }
