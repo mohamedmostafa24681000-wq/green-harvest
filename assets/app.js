@@ -339,7 +339,13 @@
 
   function doDiagnose() {
     var f = $('plantImage').files[0];
-    if (!f) { toast(state.lang === 'en' ? 'Choose a photo first' : 'اختار صورة النبات الأول', 'warn'); return; }
+    if (!f) {
+      var noPhoto = state.lang === 'en' ? 'Choose a plant photo first.' : 'اختار صورة النبات الأول، و بعدها اضغط تحليل.';
+      toast(noPhoto, 'warn');
+      $('diagnosis').className = 'result show';
+      $('diagnosis').textContent = noPhoto;
+      return;
+    }
     if (!state.user) { openAuth('login'); toast(t('needLogin'), 'warn'); return; }
     var fd = new FormData();
     fd.append('image', f);
