@@ -379,6 +379,33 @@ button .licon svg{stroke:currentColor}
   padding:5px 12px;margin:0;font-size:8.5px;letter-spacing:.6px;color:var(--muted)}
 .market-card .market-body{flex:1}
 
+
+/* ===== الحدود و الظلال: أخضر غامق بدل الأسود ===== */
+:root{--edge:#14301F}
+body.dark{--edge:#3E6B4C}
+
+/* حدود */
+.feature,.panel,.market-card,.charity-card,.modalbox,.order-row,.mapbox-real,.stat,.voicebox,
+.priceboard,.hero-board,.upload,.badge,.tag,.verify-chip,.charity-icon,.chatlog,.result,
+.filters input,.filters select,.panel input:not([type=file]),.panel select,.panel textarea,
+.modalbox input,.modalbox select,.modalbox textarea,.chatcontrols input,.st-pending,.st-accepted,
+.st-rejected,.st-cancelled,.st-completed{border-color:var(--edge)}
+.primary,.smallbtn,.outline,.iconbtn,.langbtn{border-color:var(--edge)}
+.topbar{border-bottom-color:var(--edge)}
+.bottomnav{border-top-color:var(--edge)}
+.section-head.ruled{border-top-color:var(--edge)}
+.market-card .credit{border-bottom-color:var(--edge)}
+.hero{border-bottom-color:var(--brand-rule)}
+
+/* ظلال صلبة بنفس الأخضر */
+.feature,.panel,.market-card,.charity-card,.modalbox,.order-row,.mapbox-real,.stat,.voicebox,
+.priceboard,.hero-board{box-shadow:4px 4px 0 var(--edge)}
+.primary,.smallbtn{box-shadow:3px 3px 0 var(--edge), inset 0 1px 0 #FFFFFF66}
+.outline,.iconbtn,.langbtn{box-shadow:2px 2px 0 var(--edge)}
+.market-card:hover{box-shadow:5px 5px 0 var(--edge)}
+.academy{box-shadow:4px 4px 0 var(--edge)}
+.topbar .authbtn,.hero .primary{box-shadow:none}
+
 </style>
 </head>
 <body>
