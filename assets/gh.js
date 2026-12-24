@@ -231,20 +231,35 @@
   }
 
   /* ---------- السوق ---------- */
-  function cropEmoji(c) {
+  var CROP_SVG = {
+    tomato: '<circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1-3 3-3M12 6c0-2-1-3-3-3M9 6c1.5 1 4.5 1 6 0"/>',
+    potato: '<ellipse cx="12" cy="12" rx="8" ry="6.5"/><circle cx="9.5" cy="10.5" r=".9"/><circle cx="13.5" cy="14" r=".9"/><circle cx="15" cy="10" r=".8"/>',
+    cucumber: '<path d="M5 15c-1-4 4-9 8-9s6 3 6 6-5 8-9 8c-2 0-4-2-5-5z"/><path d="M9 13h.01M12 10h.01M13 15h.01"/>',
+    onion: '<path d="M12 6c3 2 5 5 5 8s-2 6-5 6-5-3-5-6 2-6 5-8z"/><path d="M12 6V3M9.5 5 8 3.5M14.5 5 16 3.5"/>',
+    pepper: '<path d="M9 8c-3 1-4 4-4 7 0 3 2 5 5 5 4 0 7-4 7-9 0-2-1-3-3-3"/><path d="M13 8c0-2 1-3 3-3"/>',
+    greens: '<path d="M12 21V9"/><path d="M12 12c-4 0-6-2-6-6 4 0 6 2 6 6z"/><path d="M12 12c4 0 6-2 6-6-4 0-6 2-6 6z"/>',
+    citrus: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+    wheat: '<path d="M12 21V7"/><path d="M12 11c-3 0-5-2-5-5 3 0 5 2 5 5z"/><path d="M12 11c3 0 5-2 5-5-3 0-5 2-5 5z"/>',
+    berry: '<path d="M12 21c-4 0-7-3-7-7 0-3 3-6 7-6s7 3 7 6c0 4-3 7-7 7z"/><path d="M12 8V4M10 5l2 2 2-2"/>',
+    leaf: '<path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/>'
+  };
+  function cropKind(c) {
     c = (c || '').toLowerCase();
-    if (/طماطم|tomato/.test(c)) { return '🍅'; }
-    if (/بطاط|potato/.test(c)) { return '🥔'; }
-    if (/خيار|cucumber/.test(c)) { return '🥒'; }
-    if (/بصل|onion/.test(c)) { return '🧅'; }
-    if (/فلفل|pepper/.test(c)) { return '🌶️'; }
-    if (/ورق|سبانخ|جرجير|greens|spinach/.test(c)) { return '🥬'; }
-    if (/موالح|برتق|ليمون|citrus/.test(c)) { return '🍊'; }
-    if (/قمح|wheat/.test(c)) { return '🌾'; }
-    if (/فراول|straw/.test(c)) { return '🍓'; }
-    return '🌱';
+    if (/طماطم|tomato/.test(c)) { return 'tomato'; }
+    if (/بطاط|potato/.test(c)) { return 'potato'; }
+    if (/خيار|cucumber/.test(c)) { return 'cucumber'; }
+    if (/بصل|onion/.test(c)) { return 'onion'; }
+    if (/فلفل|pepper|شطة/.test(c)) { return 'pepper'; }
+    if (/ورق|سبانخ|جرجير|greens|spinach|ملوخية/.test(c)) { return 'greens'; }
+    if (/موالح|برتق|ليمون|citrus|orange/.test(c)) { return 'citrus'; }
+    if (/قمح|wheat/.test(c)) { return 'wheat'; }
+    if (/فراول|straw/.test(c)) { return 'berry'; }
+    return 'leaf';
   }
-
+  function cropIconSvg(crop, size) {
+    var d = CROP_SVG[cropKind(crop)] || CROP_SVG.leaf;
+    return '<svg viewBox="0 0 24 24" width="' + (size || 44) + '" height="' + (size || 44) + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  }
   function money(n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
   function fillGovernorates() {
@@ -285,7 +300,8 @@
       card.className = 'market-card reveal';
       var img = document.createElement('div');
       img.className = 'market-img';
-      img.textContent = cropEmoji(l.crop);
+      img.innerHTML = cropIconSvg(l.crop, 52);
+      img.style.color = 'var(--green)';
       var body = document.createElement('div');
       body.className = 'market-body';
       var h = document.createElement('h3'); h.textContent = l.crop;

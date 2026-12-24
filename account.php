@@ -10,7 +10,7 @@ if (!$u) {
     ?>
 <section class="section"><div class="wrap"><div class="split">
  <div class="panel reveal">
-  <h3>👤 بياناتي</h3>
+  <h3><?= his_icon('user', 20) ?> بياناتي</h3>
   <div class="list-row"><div><b id="accName">—</b><div class="muted" id="accPhone">—</div></div><span class="pill" id="accRole">—</span></div>
   <div class="list-row"><div><b data-ar="حالة الرقم" data-en="Phone status">حالة الرقم</b><div class="muted" id="accVerified">—</div></div><button class="btn-sm" id="accVerifyBtn">أكّد رقمك</button></div>
   <div id="otpBox" style="display:none;margin-top:12px">
@@ -21,7 +21,7 @@ if (!$u) {
   <div class="actions" style="margin-top:14px"><button class="outline" id="logoutBtn">خروج</button></div>
  </div>
  <div class="panel reveal">
-  <h3>⚙️ إعدادات الحساب</h3>
+  <h3><?= his_icon('gear', 20) ?> إعدادات الحساب</h3>
   <?php if ($u['role'] === 'buyer'): ?>
   <p data-ar="حسابك مشتري: تشتري من السوق و تتابع طلباتك. لو انت مزارع، حوّله." data-en="Your account is a buyer: you can buy from the market and track orders. If you farm, switch it.">حسابك مشتري: تشتري من السوق و تتابع طلباتك. لو انت مزارع، حوّله.</p>
   <button class="primary" id="roleUpgradeBtn" style="width:100%">حوّل حسابي لمزارع</button>

@@ -35,7 +35,7 @@ if ($u) {
   <div id="authErr" class="notice" style="display:none"></div>
  </div>
  <div class="panel reveal">
-  <h3>🌱 ليه حساب؟</h3>
+  <h3><?= his_icon('leaf', 20) ?> ليه حساب؟</h3>
   <div class="list-row"><div class="thumb">🌾</div><div><b>مزارع</b><div class="muted">تنشر محاصيلك، تستقبل الطلبات، و تعرض فائضك للتبرع.</div></div></div>
   <div class="list-row"><div class="thumb">🛒</div><div><b>مشتري</b><div class="muted">تشوف السوق و تطلب، و تتابع طلباتك.</div></div></div>
   <div class="list-row"><div class="thumb">🤲</div><div><b>جمعية خيرية</b><div class="muted">تستقبل عروض فائض المحاصيل.</div></div></div>

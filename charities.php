@@ -7,16 +7,16 @@ his_page_hero('HARVEST WITH HEART', 'الجمعيات و نقاط الاستلا
 <section class="section"><div class="wrap">
  <div class="split">
   <div class="panel reveal">
-   <h3>📍 الجمعيات و الخريطة</h3>
+   <h3><?= his_icon('pin', 20) ?> الجمعيات و الخريطة</h3>
    <div id="charityMap" style="height:260px;border-radius:18px;overflow:hidden;background:var(--surface2)"></div>
-   <div class="actions" style="margin-top:12px"><button class="smallbtn" id="locateBtn">📍 اعرف موقعي و أقرب جمعية</button></div>
+   <div class="actions" style="margin-top:12px"><button class="smallbtn" id="locateBtn"><?= his_icon('pin', 16) ?> اعرف موقعي و أقرب جمعية</button></div>
    <div id="weatherBox" class="notice" style="display:none;margin-top:12px"></div>
    <div class="notice" style="margin-top:12px" data-ar="الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية." data-en="Real charities are published only after verification and confirmation that they accept produce. Rows marked demo are not real organisations.">الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية.</div>
    <div class="charity-list" id="charityList" style="margin-top:14px;grid-template-columns:1fr"></div>
   </div>
   <?php if ($farmer): ?>
   <div class="panel reveal">
-   <h3>🤲 جهّز طلب التبرع</h3>
+   <h3><?= his_icon('hand', 20) ?> جهّز طلب التبرع</h3>
    <label data-ar="نوع المحصول" data-en="Crop type">نوع المحصول</label><input id="donCrop" placeholder="مثلاً: بطاطس">
    <label data-ar="الكمية التقريبية" data-en="Approximate quantity">الكمية التقريبية</label><input id="donQty" placeholder="مثلاً: 100 كيلو">
    <label data-ar="المنطقة" data-en="Area">المنطقة</label><input id="donArea" placeholder="المركز / القرية">
@@ -27,7 +27,7 @@ his_page_hero('HARVEST WITH HEART', 'الجمعيات و نقاط الاستلا
   </div>
   <?php else: ?>
   <div class="panel reveal">
-   <h3>🌾 فائض المحصول</h3>
+   <h3><?= his_icon('wheat', 20) ?> فائض المحصول</h3>
    <p data-ar="عرض فائض المحصول للتبرع متاح لحسابات المزارعين. لو عندك فائض، حوّل حسابك لمزارع من صفحة حسابي." data-en="Offering surplus produce for donation is for farmer accounts. If you have surplus, switch to a farmer account from the account page.">عرض فائض المحصول للتبرع متاح لحسابات المزارعين. لو عندك فائض، حوّل حسابك لمزارع من صفحة حسابي.</p>
    <div class="actions"><a class="outline" href="account.php" style="text-decoration:none;display:inline-block">حسابي</a><a class="primary" href="market.php" style="text-decoration:none;display:inline-block">السوق</a></div>
   </div>

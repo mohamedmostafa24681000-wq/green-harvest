@@ -14,9 +14,9 @@ if ($role === 'guest') {
     ?>
 <section class="section"><div class="wrap">
  <?php if ($farmer): ?>
- <div class="panel reveal" style="margin-bottom:18px"><h3>📥 الطلبات الجاية عليك</h3><div id="ordersIn" class="orders-list"></div></div>
+ <div class="panel reveal" style="margin-bottom:18px"><h3><?= his_icon('list', 20) ?> الطلبات الجاية عليك</h3><div id="ordersIn" class="orders-list"></div></div>
  <?php endif; ?>
- <div class="panel reveal"><h3><?= $farmer ? '🧾 طلباتي أنا' : '🧾 طلباتي' ?></h3><div id="ordersOut" class="orders-list"></div></div>
+ <div class="panel reveal"><h3><?= his_icon('list', 20) ?> <?= $farmer ? 'طلباتي أنا' : 'طلباتي' ?></h3><div id="ordersOut" class="orders-list"></div></div>
 </div></section>
     <?php
 }
