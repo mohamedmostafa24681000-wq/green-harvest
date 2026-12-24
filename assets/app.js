@@ -13,6 +13,11 @@
     chatSession: localStorage.getItem('gh_chat') || ''
   };
 
+  /* هل السيرفر بيطلب تأكيد الرقم قبل النشر/الطلب؟ (مفتاح أمان قابل للإرجاع) */
+  function requireVerify() {
+    return !state.meta || state.meta.require_phone_verified !== false;
+  }
+
   var T = {
     ar: {
       login: 'دخول / حساب جديد', logout: 'خروج', myAccount: 'حسابي',
@@ -152,7 +157,7 @@
     }
     var v = $('verifyChip');
     if (v) {
-      v.style.display = state.user && !state.user.phone_verified ? 'inline-flex' : 'none';
+      v.style.display = state.user && !state.user.phone_verified && requireVerify() ? 'inline-flex' : 'none';
       v.onclick = function () { openAuth('otp'); };
     }
   }
@@ -221,7 +226,7 @@
       renderAuthButton();
       toast(state.lang === 'en' ? 'Signed in' : 'أهلاً بيك');
       refreshAll();
-      if (!res.user.phone_verified) openAuth('otp');
+      if (!res.user.phone_verified && requireVerify()) openAuth('otp');
     });
   }
 
@@ -300,7 +305,7 @@
     $('accPhone').textContent = u.phone;
     $('accRole').textContent = u.role;
     $('accVerified').textContent = u.phone_verified ? '✓' : '—';
-    $('accVerifyBtn').style.display = u.phone_verified ? 'none' : 'inline-flex';
+    $('accVerifyBtn').style.display = (u.phone_verified || !requireVerify()) ? 'none' : 'inline-flex';
     renderWaConfirm(u);
     showModal('accountModal');
   }

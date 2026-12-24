@@ -57,4 +57,7 @@ if ($env('MAIL_FROM') !== null) { $cfg['services']['otp']['email']['from'] = $en
 if ($env('MAIL_FROM_NAME') !== null) { $cfg['services']['otp']['email']['from_name'] = $env('MAIL_FROM_NAME'); }
 if ($env('OTP_EMAIL_ENABLED') !== null) { $cfg['services']['otp']['email']['enabled'] = $env('OTP_EMAIL_ENABLED') === '1'; }
 
+// مفتاح مؤقت للتجربة: 0 = يسمح للنشر والطلب من غير تأكيد رقم. الافتراضي 1 (آمن).
+if ($env('REQUIRE_PHONE_VERIFIED') !== null) { $cfg['security']['require_phone_verified'] = $env('REQUIRE_PHONE_VERIFIED') === '1'; }
+
 return $cfg;
