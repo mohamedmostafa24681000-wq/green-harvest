@@ -1,5 +1,5 @@
 /* Service worker: نسخة الكاش متغيّرة مع كل إصدار، عشان ما يعلقش على نسخة قديمة. */
-const VERSION = 'gh-v26-20261224-crops';
+const VERSION = 'gh-v27-20261224-card';
 const SHELL = [
   './',
   './index.html',
