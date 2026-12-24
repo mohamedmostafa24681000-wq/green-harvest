@@ -36,9 +36,9 @@ if ($u) {
  </div>
  <div class="panel reveal">
   <h3><?= his_icon('leaf', 20) ?> ليه حساب؟</h3>
-  <div class="list-row"><div class="thumb">🌾</div><div><b>مزارع</b><div class="muted">تنشر محاصيلك، تستقبل الطلبات، و تعرض فائضك للتبرع.</div></div></div>
-  <div class="list-row"><div class="thumb">🛒</div><div><b>مشتري</b><div class="muted">تشوف السوق و تطلب، و تتابع طلباتك.</div></div></div>
-  <div class="list-row"><div class="thumb">🤲</div><div><b>جمعية خيرية</b><div class="muted">تستقبل عروض فائض المحاصيل.</div></div></div>
+  <div class="list-row"><div class="thumb" style="color:var(--green)"><?= his_icon('wheat', 22) ?></div><div><b>مزارع</b><div class="muted">تنشر محاصيلك، تستقبل الطلبات، و تعرض فائضك للتبرع.</div></div></div>
+  <div class="list-row"><div class="thumb" style="color:var(--green)"><?= his_icon('market', 22) ?></div><div><b>مشتري</b><div class="muted">تشوف السوق و تطلب، و تتابع طلباتك.</div></div></div>
+  <div class="list-row"><div class="thumb" style="color:var(--green)"><?= his_icon('heart', 22) ?></div><div><b>جمعية خيرية</b><div class="muted">تستقبل عروض فائض المحاصيل.</div></div></div>
  </div>
 </div></div></section>
     <?php
