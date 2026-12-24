@@ -429,6 +429,16 @@ body.dark{--edge:#3E6B4C}
 .charity-body .speakbtn{width:34px!important;height:34px!important;min-width:34px}
 @media(max-width:560px){.market-body .speakbtn,.charity-body .speakbtn,.speakbtn{width:40px!important;height:40px!important;min-width:40px}}
 
+
+/* متابعة المحصول */
+.followbtn{display:inline-flex;align-items:center;justify-content:center;width:40px!important;height:40px!important;min-width:40px;flex:none;
+  background:var(--surface);border:1.5px solid var(--edge);border-radius:var(--r-card);box-shadow:2px 2px 0 var(--edge);cursor:pointer}
+.followbtn svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:1.5}
+.followbtn.on{background:var(--brand);border-color:var(--edge)}
+.followbtn.on svg{fill:var(--on-brand);stroke:var(--on-brand)}
+.followbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--edge)}
+#followFilterBtn.on{background:var(--brand);color:var(--on-brand)}
+
 </style>
 </head>
 <body>
@@ -533,6 +543,7 @@ body.dark{--edge:#3E6B4C}
     <input id="fSearch" placeholder="ابحث بالمنطقة" data-ar="ابحث بالمنطقة" data-en="Search by area" data-attr="placeholder">
     <button class="primary" id="marketSearchBtn" data-ar="بحث" data-en="Search">بحث</button>
     <button class="outline" id="newListingBtn" data-ar="أضف محصولك" data-en="List your harvest">أضف محصولك</button>
+    <button class="outline" id="followFilterBtn" data-ar="متابعاتي" data-en="Following">متابعاتي</button>
     <button class="outline" id="ordersBtn" data-ar="طلباتي" data-en="My orders">طلباتي</button>
     <span class="rolehint" id="farmerHint" data-ar="عرض المحصول والتبرع متاحين لحسابات المزارعين." data-en="Listing a crop and donating surplus are for farmer accounts.">عرض المحصول والتبرع متاحين لحسابات المزارعين.</span>
   </div>

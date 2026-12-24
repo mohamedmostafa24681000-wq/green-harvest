@@ -401,3 +401,47 @@ function gh_market_order_action()
     gh_audit('order_' . $action, ['id' => $orderId], $user['id']);
     gh_ok(['id' => (int) $orderId, 'status' => $order['status']]);
 }
+
+/* ---------- متابعة المحصول (للمشتري) ---------- */
+
+function gh_market_follow()
+{
+    gh_require_json_post();
+    $user = gh_require_user();
+    $id = gh_int(gh_input('listing_id'), 0);
+    if ($id <= 0) {
+        gh_fail('validation', 'مطلوب رقم المحصول', 'Listing id required');
+    }
+    $listing = gh_one('SELECT id, user_id FROM listings WHERE id = ?', [$id]);
+    if ($listing === null) {
+        gh_fail('not_found', 'المحصول ده مش موجود', 'Listing not found', 404);
+    }
+    if ((int) $listing['user_id'] === (int) $user['id']) {
+        gh_fail('validation', 'ده محصولك إنت، مش محتاج تتابعه', 'This is your own listing', 422);
+    }
+    $exists = gh_one('SELECT id FROM listing_follows WHERE user_id = ? AND listing_id = ?', [(int) $user['id'], $id]);
+    if ($exists === null) {
+        gh_exec('INSERT INTO listing_follows (user_id, listing_id, created_at) VALUES (?,?,?)', [(int) $user['id'], $id, gh_now()]);
+        gh_audit('listing_follow', ['listing_id' => $id], (int) $user['id']);
+    }
+    gh_ok(['following' => true, 'listing_id' => $id]);
+}
+
+function gh_market_unfollow()
+{
+    gh_require_json_post();
+    $user = gh_require_user();
+    $id = gh_int(gh_input('listing_id'), 0);
+    if ($id <= 0) {
+        gh_fail('validation', 'مطلوب رقم المحصول', 'Listing id required');
+    }
+    gh_exec('DELETE FROM listing_follows WHERE user_id = ? AND listing_id = ?', [(int) $user['id'], $id]);
+    gh_ok(['following' => false, 'listing_id' => $id]);
+}
+
+function gh_market_following()
+{
+    $user = gh_require_user();
+    $rows = gh_all('SELECT listing_id FROM listing_follows WHERE user_id = ? ORDER BY id DESC', [(int) $user['id']]);
+    gh_ok(['ids' => array_map(function ($r) { return (int) $r['listing_id']; }, $rows)]);
+}

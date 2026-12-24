@@ -41,6 +41,9 @@ $routes = [
     'market/listing/create' => 'gh_market_listing_create',
     'market/listing/close' => 'gh_market_listing_close',
     'market/order/create'  => 'gh_market_order_create',
+    'market/follow'        => 'gh_market_follow',
+    'market/unfollow'      => 'gh_market_unfollow',
+    'market/following'     => 'gh_market_following',
     'market/orders'        => 'gh_market_orders',
     'market/order/action'  => 'gh_market_order_action',
 

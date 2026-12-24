@@ -10,7 +10,9 @@
     listings: [],
     orders: { incoming: [], outgoing: [] },
     charity: null,
-    chatSession: localStorage.getItem('gh_chat') || ''
+    chatSession: localStorage.getItem('gh_chat') || '',
+    followed: [],
+    onlyFollowed: false
   };
 
   /* هل السيرفر بيطلب تأكيد الرقم قبل النشر/الطلب؟ (مفتاح أمان قابل للإرجاع) */
@@ -230,6 +232,7 @@
       hideModal('authModal');
       renderAuthButton();
       applyRoleSurface();
+      loadFollowing();
       toast(state.lang === 'en' ? 'Signed in' : 'أهلاً بيك');
       refreshAll();
       if (!res.user.phone_verified && requireVerify()) openAuth('otp');
@@ -753,7 +756,8 @@
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',
     speaker: '<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>',
-    stop: '<path d="M6 6h12v12H6z"/>'
+    stop: '<path d="M6 6h12v12H6z"/>',
+    bookmark: '<path d="M7 4h10v16l-5-4-5 4z"/>'
   };
   function icon(name, cls) {
     var wrap = document.createElement('span');
@@ -865,6 +869,46 @@
     return parts.join('، ') + '.';
   }
 
+  /* ---------- متابعة المحصول ---------- */
+  function loadFollowing() {
+    if (!state.user) { state.followed = []; return; }
+    api('market/following').then(function (res) {
+      if (res.ok && res.ids) { state.followed = res.ids; renderMarket(); }
+    });
+  }
+
+  function isFollowed(id) { return state.followed.indexOf(Number(id)) !== -1; }
+
+  function toggleFollow(listing, btn) {
+    if (!state.user) { openAuth('login'); toast(t('needLogin'), 'warn'); return; }
+    var on = isFollowed(listing.id);
+    var action = on ? 'market/unfollow' : 'market/follow';
+    btn.disabled = true;
+    api(action, { method: 'POST', body: { listing_id: listing.id } }).then(function (res) {
+      btn.disabled = false;
+      if (!guard(res, function () {
+        if (on) {
+          state.followed = state.followed.filter(function (x) { return Number(x) !== Number(listing.id); });
+          toast(state.lang === 'en' ? 'Removed from following' : 'شيلناه من المتابعات');
+        } else {
+          state.followed.push(Number(listing.id));
+          toast(state.lang === 'en' ? 'Following this listing' : 'بقيت بتتابع المحصول ده');
+        }
+        renderMarket();
+      })) return;
+    });
+  }
+
+  function followButton(l) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'followbtn' + (isFollowed(l.id) ? ' on' : '');
+    b.setAttribute('aria-label', state.lang === 'en' ? 'Follow this listing' : 'متابعة المحصول');
+    b.innerHTML = '<span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.bookmark + '</svg></span>';
+    b.onclick = function (e) { e.stopPropagation(); toggleFollow(l, b); };
+    return b;
+  }
+
   /* ---------- لوحة أسعار الهيرو: أرقام حقيقية من السوق ---------- */
   function renderHeroBoard() {
     var box = $('heroBoardRows');
@@ -872,7 +916,12 @@
     box.innerHTML = '';
     // صف واحد لكل محصول: نجمع الأسماء المتكررة و نعرض أرخص سعر و منطقة البائع
     var byCrop = {};
-    state.listings.forEach(function (l) {
+    var shown = state.onlyFollowed ? state.listings.filter(function (x) { return isFollowed(x.id); }) : state.listings;
+    if (state.onlyFollowed && !shown.length) {
+      grid.appendChild(el('p', 'empty', state.lang === 'en' ? 'You are not following anything yet.' : 'مش بتتابع أي محصول لسه.'));
+      return;
+    }
+    shown.forEach(function (l) {
       var key = String(l.crop || '').trim().toLowerCase();
       if (!key) return;
       var cur = byCrop[key];
@@ -1052,6 +1101,7 @@
       var titleRow = el('div', 'card-title');
       titleRow.appendChild(icon(cropIconName(l.crop)));
       titleRow.appendChild(el('h3', '', l.crop));
+      if (state.user && !l.is_mine) titleRow.appendChild(followButton(l));
       titleRow.appendChild(speakButton(marketSpeech(l)));
       body.appendChild(titleRow);
       var meta = el('p', 'muted');
@@ -1445,6 +1495,12 @@
     bind('saveListingBtn', submitListing);
     bind('submitOrderBtn', submitOrder);
     bind('ordersBtn', function () { loadOrders(); showModal('ordersModal'); });
+    bind('followFilterBtn', function () {
+      state.onlyFollowed = !state.onlyFollowed;
+      var fb = $('followFilterBtn');
+      if (fb) fb.classList.toggle('on', state.onlyFollowed);
+      renderMarket();
+    });
     bind('locateBtn', locateMe);
     bind('donBtn', submitDonation);
     bind('marketSearchBtn', loadListings);
@@ -1470,6 +1526,7 @@
     }).then(function () {
       applyRoleSurface();
       refreshAll();
+      loadFollowing();
       initReveal();
       loadCharities();
       loadWeather(30.9706, 31.1667);

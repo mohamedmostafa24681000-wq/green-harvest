@@ -158,3 +158,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_audit_action ON audit_log(action, created_at);
+
+CREATE TABLE IF NOT EXISTS listing_follows (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL,
+  listing_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (user_id, listing_id)
+);
