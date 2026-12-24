@@ -37,6 +37,9 @@ function gh_gemini_call(array $input, $systemInstruction = '', $maxTokens = 1200
         'generation_config'  => [
             'temperature'       => $temperature,
             'max_output_tokens' => $maxTokens,
+            // الموديلات اللي بتفكر الأول بتاكل ميزانية التوكِنز في التفكير و بترجع نص فاضي
+            // للأوامر القصيرة، فبنقفل التفكير لو الـendpoint بيدعمه (بيتجاهله لو مش مدعوم).
+            'thinking_budget'   => 0,
         ],
     ];
     if ($systemInstruction !== '') {
@@ -435,7 +438,7 @@ function gh_ai_intent()
     $input[] = ['type' => 'text', 'text' => $ctx . 'لغة المستخدم: ' . $lang];
     $input[] = ['type' => 'text', 'text' => 'كلام المستخدم: ' . $text];
 
-    $res = gh_gemini_call($input, $system, 400, 0.15);
+    $res = gh_gemini_call($input, $system, 1200, 0.15);
     if (!$res['ok']) {
         gh_fail(
             'upstream_error',
