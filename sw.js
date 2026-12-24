@@ -1,5 +1,5 @@
 /* Service worker: نسخة الكاش متغيّرة مع كل إصدار، عشان ما يعلقش على نسخة قديمة. */
-const VERSION = 'gh-v30-20261224-weather';
+const VERSION = 'gh-v31-20261224-weather';
 const SHELL = [
   './',
   './index.html',

@@ -1264,7 +1264,7 @@
         strip.appendChild(el('span', 'muted', failMessage(res)));
         return;
       }
-      var head = el('b', '', state.lang === 'en' ? 'Farm alerts (24h)' : 'تنبيهات الـ24 ساعة');
+      var head = el('b', '', state.lang === 'en' ? 'Farm alerts (48h)' : 'تنبيهات الـ48 ساعة');
       strip.appendChild(head);
       if (!res.alerts.length) {
         strip.appendChild(el('span', 'ok', t('noAlerts')));
@@ -1360,6 +1360,7 @@
       refreshAll();
       initReveal();
       loadCharities();
+      loadWeather(30.9706, 31.1667);
       applyLang();
     });
   }
