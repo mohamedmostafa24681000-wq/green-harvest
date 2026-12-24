@@ -37,9 +37,6 @@ function gh_gemini_call(array $input, $systemInstruction = '', $maxTokens = 1200
         'generation_config'  => [
             'temperature'       => $temperature,
             'max_output_tokens' => $maxTokens,
-            // الموديلات اللي بتفكر الأول بتاكل ميزانية التوكِنز في التفكير و بترجع نص فاضي
-            // للأوامر القصيرة، فبنقفل التفكير لو الـendpoint بيدعمه (بيتجاهله لو مش مدعوم).
-            'thinking_budget'   => 0,
         ],
     ];
     if ($systemInstruction !== '') {
