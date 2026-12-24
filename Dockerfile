@@ -20,6 +20,7 @@ RUN { \
     } > /usr/local/etc/php/conf.d/gh.ini
 
 WORKDIR /var/www/html
+# cache-bust: 1798133833
 COPY . /var/www/html/
 
 # صلاحيات مجلد التخزين
