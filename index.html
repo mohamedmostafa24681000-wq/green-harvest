@@ -446,9 +446,8 @@ body.dark{--edge:#3E6B4C}
   <div class="brand"><div class="logo"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/></svg></span></div><span class="en brandname">GREEN HARVEST</span></div>
   <nav class="navlinks">
     <a href="#doctor" data-ar="طبيب النبات" data-en="Plant doctor">طبيب النبات</a>
-    <a href="#doctor" data-ar="طبيب النبات" data-en="Plant Doctor">طبيب النبات</a>
     <a href="#market" data-ar="السوق" data-en="Market">السوق</a>
-    <a href="#charity" data-ar="التبرع" data-en="Donation">التبرع</a>
+    <a href="#charity" id="navDonateTop" data-ar="التبرع" data-en="Donation">التبرع</a>
   </nav>
   <div class="navtools">
     <span class="verify-chip" id="verifyChip" data-ar="أكّد رقمك" data-en="Verify phone">أكّد رقمك</span>
@@ -553,8 +552,8 @@ body.dark{--edge:#3E6B4C}
 <section class="section" id="charity" style="background:var(--surface2)"><div class="wrap">
   <div class="section-head ruled">
     <div class="ruleline"><span class="kicker">HARVEST WITH HEART</span><span class="ledgerline count" id="charityCount">—</span></div>
-    <h2 data-ar="فائض محصولك ممكن يفرق" data-en="Your surplus can make a difference">فائض محصولك ممكن يفرق</h2>
-    <p data-ar="اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع." data-en="Connect surplus produce with charities and community food initiatives.">اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع.</p>
+    <h2><span id="charityHeadFarmer" data-ar="فائض محصولك ممكن يفرق" data-en="Your surplus can make a difference">فائض محصولك ممكن يفرق</span><span id="charityHeadPublic" style="display:none" data-ar="جمعيات بتستلم فائض المحاصيل" data-en="Charities that take surplus produce">جمعيات بتستلم فائض المحاصيل</span></h2>
+    <p><span id="charitySubFarmer" data-ar="اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع." data-en="Connect surplus produce with charities and community food initiatives.">اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع.</span><span id="charitySubPublic" style="display:none" data-ar="شوف الجمعيات القريبة منك ونقاط الاستلام، والفلاحين اللي بيوصلوا لها الفائض." data-en="See nearby charities and collection points, and the farmers who bring them surplus.">شوف الجمعيات القريبة منك ونقاط الاستلام، والفلاحين اللي بيوصلوا لها الفائض.</span></p>
   </div>
   <div class="split">
     <div class="panel">
@@ -605,7 +604,7 @@ body.dark{--edge:#3E6B4C}
   <a href="#" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6h-6v6H3z"/></svg><span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
   <a href="#doctor" data-nav="doctor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/></svg><span data-ar="الفحص" data-en="Check">الفحص</span></a>
   <a href="#market" data-nav="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5z"/><path d="M8 9c0-4 8-4 8 0"/></svg><span data-ar="السوق" data-en="Market">السوق</span></a>
-  <a href="#charity" data-nav="charity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C4 14 3 9 6.5 6.5 9 4.5 12 6 12 8c0-2 3-3.5 5.5-1.5C21 9 20 14 12 20z"/></svg><span data-ar="التبرع" data-en="Donate">التبرع</span></a>
+  <a href="#charity" data-nav="charity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C4 14 3 9 6.5 6.5 9 4.5 12 6 12 8c0-2 3-3.5 5.5-1.5C21 9 20 14 12 20z"/></svg><span id="navDonateBottom" data-ar="التبرع" data-en="Donate">التبرع</span></a>
 </nav>
 
 <div class="modal" id="authModal"><div class="modalbox">
@@ -635,6 +634,7 @@ body.dark{--edge:#3E6B4C}
     <input id="regPass" type="password">
     <label data-ar="نوع الحساب" data-en="Account type">نوع الحساب</label>
     <select id="regRole">
+      <option value="" selected data-ar="اختار نوع الحساب" data-en="Choose account type">اختار نوع الحساب</option>
       <option value="farmer" data-ar="فلاح / مزارع" data-en="Farmer">فلاح / مزارع</option>
       <option value="buyer" data-ar="مشتري" data-en="Buyer">مشتري</option>
       <option value="charity" data-ar="جمعية خيرية" data-en="Charity">جمعية خيرية</option>
@@ -730,9 +730,9 @@ body.dark{--edge:#3E6B4C}
     <h2 data-ar="طلباتي" data-en="My orders">طلباتي</h2>
     <button class="iconbtn" data-close="ordersModal">×</button>
   </div>
-  <div class="tabs">
-    <button class="on" onclick="this.classList.add('on');this.nextElementSibling.classList.remove('on');document.getElementById('ordersIn').style.display='block';document.getElementById('ordersOut').style.display='none'" data-ar="طلبات جاية" data-en="Incoming">طلبات جاية</button>
-    <button onclick="this.classList.add('on');this.previousElementSibling.classList.remove('on');document.getElementById('ordersIn').style.display='none';document.getElementById('ordersOut').style.display='block'" data-ar="طلباتي أنا" data-en="My orders">طلباتي أنا</button>
+  <div class="tabs" id="ordersTabs">
+    <button id="tabIncoming" class="on" onclick="ghOrdersTab('in')" data-ar="طلبات جاية" data-en="Incoming">طلبات جاية</button>
+    <button id="tabOutgoing" onclick="ghOrdersTab('out')" data-ar="طلباتي أنا" data-en="My orders">طلباتي أنا</button>
   </div>
   <div id="ordersIn"></div>
   <div id="ordersOut" style="display:none"></div>

@@ -248,6 +248,13 @@
       return;
     }
     showEmailHint('');
+    if (!$('regRole').value) {
+      $('authErr').textContent = state.lang === 'en'
+        ? 'Choose the account type first: farmer, buyer, or charity.'
+        : 'اختار نوع الحساب الأول: فلاح، مشتري، ولا جمعية.';
+      $('regRole').focus();
+      return;
+    }
     var body = {
       name: $('regName').value.trim(),
       phone: $('regPhone').value.trim(),
@@ -757,7 +764,10 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',
     speaker: '<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>',
     stop: '<path d="M6 6h12v12H6z"/>',
-    bookmark: '<path d="M7 4h10v16l-5-4-5 4z"/>'
+    bookmark: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+    cucumber: '<path d="M5 15c-1-4 4-9 8-9s6 3 6 6-5 8-9 8c-2 0-4-2-5-5z"/><path d="M9 13h.01M12 10h.01M13 15h.01"/>',
+    potato: '<ellipse cx="12" cy="12" rx="8" ry="6.5"/><circle cx="9.5" cy="10.5" r=".8"/><circle cx="13.5" cy="14" r=".8"/><circle cx="15" cy="10" r=".7"/>',
+    greens: '<path d="M12 21V9"/><path d="M12 12c-4 0-6-2-6-6 4 0 6 2 6 6z"/><path d="M12 12c4 0 6-2 6-6-4 0-6 2-6 6z"/>'
   };
   function icon(name, cls) {
     var wrap = document.createElement('span');
@@ -988,7 +998,44 @@
     if (up) up.style.display = buyer ? '' : 'none';
     var ord = $('ordersBtn');
     if (ord) ord.style.display = u ? '' : 'none';
+
+    // كلام قسم الجمعيات: نسخة للمزارع و نسخة لغيره
+    [['charityHeadFarmer', farmer], ['charitySubFarmer', farmer], ['charityHeadPublic', !farmer], ['charitySubPublic', !farmer]].forEach(function (pair) {
+      var n = $(pair[0]);
+      if (n) n.style.display = pair[1] ? '' : 'none';
+    });
+
+    // تاب "طلبات جاية" للفلاح بس، و المشتري يفتح على "طلباتي أنا"
+    var tIn = $('tabIncoming'), tOut = $('tabOutgoing');
+    if (tIn && tOut) {
+      tIn.style.display = farmer ? '' : 'none';
+      ghOrdersTab(farmer ? 'in' : 'out');
+    }
+
+    // اسم الرابط في القايمة: الفلاح "التبرع"، غيره "الجمعيات"
+    [['navDonateTop', 'Donation', 'Charities'], ['navDonateBottom', 'Donate', 'Charities']].forEach(function (row) {
+      var n = $(row[0]);
+      if (!n) return;
+      var ar = farmer ? 'التبرع' : 'الجمعيات';
+      var en = farmer ? row[1] : row[2];
+      n.setAttribute('data-ar', ar);
+      n.setAttribute('data-en', en);
+      n.textContent = state.lang === 'en' ? en : ar;
+    });
   }
+
+  /* تبديل تابات الطلبات - بيتنادى من زرار التاب و من فصل الأدوار */
+  window.ghOrdersTab = function (which) {
+    var tIn = $('tabIncoming'), tOut = $('tabOutgoing');
+    var inc = $('ordersIn'), out = $('ordersOut');
+    if (!inc || !out) return;
+    var showIn = which === 'in';
+    if (showIn && tIn && getComputedStyle(tIn).display === 'none') showIn = false;
+    inc.style.display = showIn ? 'block' : 'none';
+    out.style.display = showIn ? 'none' : 'block';
+    if (tIn) tIn.classList.toggle('on', showIn);
+    if (tOut) tOut.classList.toggle('on', !showIn);
+  };
 
   function becomeFarmer() {
     if (!confirm(state.lang === 'en'
@@ -1141,7 +1188,9 @@
     if (/طماطم|tomato/.test(c)) return 'tomato';
     if (/فلفل|pepper|شطة|chilli/.test(c)) return 'pepper';
     if (/بصل|onion/.test(c)) return 'onion';
-    if (/بطاط|potato/.test(c)) return 'leaf';
+    if (/خيار|cucumber/.test(c)) return 'cucumber';
+    if (/بطاط|potato/.test(c)) return 'potato';
+    if (/سبانخ|ورقيات|خضرة|جرجير|greens|spinach|lettuce|ملوخية/.test(c)) return 'greens';
     return 'leaf';
   }
 

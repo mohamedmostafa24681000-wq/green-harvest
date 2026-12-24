@@ -124,7 +124,7 @@ function gh_donations_create()
 function gh_donations_mine()
 {
     gh_require_method('GET');
-    $user = gh_require_user();
+    $user = gh_require_role(['farmer', 'admin']);
     $rows = gh_all(
         'SELECT d.*, c.name AS charity_name FROM donations d LEFT JOIN charities c ON c.id = d.charity_id
          WHERE d.user_id = ? ORDER BY d.created_at DESC LIMIT 50',
