@@ -807,8 +807,8 @@
       return;
     }
     var u = new SpeechSynthesisUtterance(text);
-    u.voice = v;
-    u.lang = v.lang || 'ar-EG';
+    try { u.voice = v; } catch (e) { /* بعض المتصفحات بترفض الكائن؛ اللغة لوحدها كفاية */ }
+    u.lang = (v && v.lang) ? v.lang : 'ar-EG';
     u.rate = 0.98;
     u.onend = function () { if (cardBtn === btn) stopCardSpeech(); };
     u.onerror = function () { if (cardBtn === btn) stopCardSpeech(); };
