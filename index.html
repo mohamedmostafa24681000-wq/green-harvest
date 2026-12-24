@@ -296,6 +296,57 @@ body.dark .stat b{color:var(--on-brand)}
 .section-head.ruled p{margin:0;max-width:640px}
 .section-head.ruled .count b{font-family:var(--f-mono);font-weight:600;font-size:11px;color:var(--ink)}
 
+
+/* ===== أزرار و تدرجات بمزاج الدفتر ===== */
+:root{
+  --grad-field:linear-gradient(160deg,#14532D 0%,#1B6B3A 55%,#12472A 100%);
+  --grad-wheat:linear-gradient(180deg,#F2CB45 0%,#E8B923 55%,#D8A916 100%);
+  --grad-paper:linear-gradient(180deg,#FFFDF7 0%,#F7F3E8 100%);
+  --grad-page:linear-gradient(180deg,#F7F3E8 0%,#F2ECDC 100%);
+}
+body.dark{
+  --grad-field:linear-gradient(160deg,#1B6B3A 0%,#14532D 60%,#0E3A20 100%);
+  --grad-wheat:linear-gradient(180deg,#F2CB45 0%,#E8B923 60%,#C99B15 100%);
+  --grad-paper:linear-gradient(180deg,#191610 0%,#12100C 100%);
+  --grad-page:linear-gradient(180deg,#12100C 0%,#0C0B08 100%);
+}
+body{background:var(--grad-page) fixed;background-color:var(--bg)}
+.hero{background:var(--grad-field);border-bottom:2px solid var(--brand-rule)}
+.academy{background:var(--grad-field)}
+.priceboard{background:var(--grad-paper)}
+
+/* الأزرار: شكل متحسّس، وزن، وحدّة الدفتر */
+.primary,.smallbtn{
+  background:var(--grad-wheat);color:var(--on-accent);border:2px solid var(--ink);border-radius:var(--r-card);
+  box-shadow:3px 3px 0 var(--ink), inset 0 1px 0 #FFFFFF66;font-weight:800;font-size:13px;padding:11px 16px;
+  letter-spacing:0;transition:transform 90ms ease,box-shadow 90ms ease,filter 120ms ease}
+.primary:hover,.smallbtn:hover{filter:brightness(1.03)}
+.primary:active,.smallbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.outline,.iconbtn,.langbtn{
+  background:var(--grad-paper);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r-card);
+  box-shadow:2px 2px 0 var(--ink);font-weight:800;font-size:13px;padding:10px 15px;
+  transition:transform 90ms ease,box-shadow 90ms ease}
+.outline:active,.iconbtn:active,.langbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+.hero .primary{background:var(--grad-paper);color:var(--brand);border-color:var(--on-brand);box-shadow:3px 3px 0 #0b2a18, inset 0 1px 0 #fff}
+.hero .outline{background:transparent;color:var(--on-brand);border:2px solid var(--brand-rule);box-shadow:none}
+.topbar .authbtn{background:var(--grad-paper);color:var(--brand);border:2px solid var(--on-brand);box-shadow:none}
+
+/* كارت السوق: عنوان بأيقونة معنى + صورة لكل محصول */
+.card-title{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card-title h3{margin:0}
+.licon{display:inline-flex;width:22px;height:22px;flex:none}
+.licon svg{width:22px;height:22px;fill:none;stroke:var(--brand);stroke-width:1.5;stroke-linejoin:miter;stroke-linecap:square}
+.charity-icon{background:var(--surface-2);border:1.5px solid var(--ink);border-radius:var(--r-card);width:44px;height:44px}
+.charity-icon .licon{width:24px;height:24px}
+.charity-icon svg{width:24px;height:24px}
+
+/* دخول كل كارت لوحده */
+.market-grid > *, .charity-list > *{transition-delay:var(--d,0ms)!important}
+.market-card{transition:transform 260ms cubic-bezier(.22,.61,.36,1), box-shadow 260ms cubic-bezier(.22,.61,.36,1)}
+.market-card:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.market-img img{transition:transform 700ms cubic-bezier(.22,.61,.36,1)}
+.market-card:hover .market-img img{transform:scale(1.03)}
+
 </style>
 </head>
 <body>

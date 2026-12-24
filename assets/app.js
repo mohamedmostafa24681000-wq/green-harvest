@@ -732,6 +732,26 @@
     }
   }
 
+  /* ---------- أيقونات خطية معنى كل واحدة زي محتوى الكارت ---------- */
+  var ICONS = {
+    tomato: '<path d="M12 7c3.5 0 6 2.5 6 6s-2.5 6-6 6-6-2.5-6-6 2.5-6 6-6z"/><path d="M12 7c0-2 1-3 3-3M12 7c0-2-1-3-3-3M9 7c1.5 1 4.5 1 6 0"/>',
+    pepper: '<path d="M9 8c-3 1-4 4-4 7 0 3 2 5 5 5 4 0 7-4 7-9 0-2-1-3-3-3"/><path d="M13 8c0-2 1-3 3-3"/>',
+    onion: '<path d="M12 6c3 2 5 5 5 8s-2 6-5 6-5-3-5-6 2-6 5-8z"/><path d="M12 6V3M9.5 5 8 3.5M14.5 5 16 3.5"/>',
+    leaf: '<path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/>',
+    basket: '<path d="M3 9h18l-2 11H5z"/><path d="M8 9c0-4 8-4 8 0"/>',
+    heart: '<path d="M12 20C4 14 3 9 6.5 6.5 9 4.5 12 6 12 8c0-2 3-3.5 5.5-1.5C21 9 20 14 12 20z"/>',
+    shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    flask: '<path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-8V3"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>'
+  };
+  function icon(name, cls) {
+    var wrap = document.createElement('span');
+    wrap.className = 'licon ' + (cls || '');
+    wrap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.leaf) + '</svg>';
+    return wrap;
+  }
+
   /* ---------- لوحة أسعار الهيرو: أرقام حقيقية من السوق ---------- */
   function renderHeroBoard() {
     var box = $('heroBoardRows');
@@ -915,7 +935,10 @@
       card.appendChild(img);
       if (photo && photo.credit) card.appendChild(el('div', 'credit', photo.credit));
       var body = el('div', 'market-body');
-      body.appendChild(el('h3', '', l.crop));
+      var titleRow = el('div', 'card-title');
+      titleRow.appendChild(icon(cropIconName(l.crop)));
+      titleRow.appendChild(el('h3', '', l.crop));
+      body.appendChild(titleRow);
       var meta = el('p', 'muted');
       meta.textContent = l.area + ' · ' + l.governorate + (l.seller && l.seller.verified ? ' · ✓' : '');
       body.appendChild(meta);
@@ -940,11 +963,20 @@
       }
       body.appendChild(actions);
       card.appendChild(body);
+      card.style.setProperty('--d', (Math.min(grid.children.length, 5) * 60) + 'ms');
       grid.appendChild(card);
     });
   }
 
   /* صور المحاصيل: صور حقيقية بدل الإيموجي، مع حقوق كل صورة */
+  function cropIconName(crop) {
+    var c = (crop || '').toLowerCase();
+    if (/طماطم|tomato/.test(c)) return 'tomato';
+    if (/فلفل|pepper|شطة|chilli/.test(c)) return 'pepper';
+    if (/بصل|onion/.test(c)) return 'onion';
+    return 'leaf';
+  }
+
   function cropPhoto(crop) {
     var c = (crop || '').toLowerCase();
     if (/طماطم|tomato/.test(c)) return { src: 'assets/img/tomatoes.jpg', credit: 'PHOTO · SERJAN MIDILI / UNSPLASH' };
@@ -1133,7 +1165,9 @@
     list.innerHTML = '';
     state.charity.slice(0, 8).forEach(function (c) {
       var card = el('div', 'charity-card');
-      card.appendChild(el('div', 'charity-icon', c.verified ? '✅' : '🏷️'));
+      var ic = el('div', 'charity-icon');
+      ic.appendChild(icon(c.verified ? 'shield' : (c.is_demo ? 'flask' : 'heart')));
+      card.appendChild(ic);
       var body = el('div');
       body.appendChild(el('b', '', c.name));
       var line = el('p', 'small muted', [c.area, c.governorate].filter(Boolean).join(' · '));
