@@ -85,3 +85,49 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.en{fon
  .hero.has-photo:before{background:linear-gradient(180deg,rgba(9,32,23,.88) 0%,rgba(11,38,27,.8) 52%,rgba(13,44,32,.72) 100%)}
  .hero.has-photo .hero-bg{object-position:center 42%}
 }
+
+/* ===== ثبات الموبايل: منع أي تجاوز أفقي و ضبط اللمس و الحواف ===== */
+html,body{max-width:100%;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
+body{overflow-wrap:break-word}
+img,svg,video{max-width:100%}
+.wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:16px}
+.grid>*,.split>*,.hero-grid>*,.stats>*,.charity-list>*,.card-photo,.band,.guide-photo{min-width:0}
+.hero{max-width:100vw;overflow:hidden}
+.hero-bg{max-width:100%}
+h1,h2,h3,.hero h1,.section h2{overflow-wrap:anywhere}
+
+/* الأزرار و الروابط: هدف لمس 44px على الأقل */
+.iconbtn,.langbtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.primary,.outline,.smallbtn,.btn-sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.brand{min-height:44px}
+.navlinks a{min-height:44px;display:inline-flex;align-items:center}
+.footer a,.list-row a{min-height:44px;display:inline-flex;align-items:center}
+
+/* شريط علوي و سفلي مع مراعاة الشق (notch) */
+.topbar{padding-top:env(safe-area-inset-top)}
+.bottomnav{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav a{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px;border-radius:12px}
+.bottomnav a span{font-size:10.5px;line-height:1.1}
+.footer{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+main{padding-bottom:8px}
+
+@media(max-width:850px){
+ .nav{height:auto;min-height:64px;flex-wrap:nowrap;gap:8px}
+ .navtools{flex:none}
+}
+@media(max-width:560px){
+ .nav{min-height:60px}
+ .hero.has-photo{padding-top:38px}
+ .hero-actions{flex-direction:column;align-items:stretch;gap:10px}
+ .hero-actions>a,.hero-actions button{width:100%}
+ .section{padding:44px 0}
+ .panel,.feature,.market-card,.guide-card{border-radius:20px}
+ .chartools,.chatcontrols{gap:8px}
+}
+
+/* عناصر الخريطة و الروابط النصية: هدف لمس 44px */
+.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important}
+.leaflet-control-attribution a{min-height:44px;display:inline-flex;align-items:center}
+.hint a,.panel p a{min-height:44px;display:inline-flex;align-items:center}
+#charityMap .leaflet-container{max-width:100%}
