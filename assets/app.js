@@ -837,6 +837,7 @@
   }
 
   function speakButton(text) {
+    if (!CARD_SPEAK) return null;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'speakbtn';
@@ -983,6 +984,8 @@
   }
 
   /* ---------- فصل الأدوار: كل دور يشوف أدواته بس ---------- */
+  var CARD_SPEAK = false; /* النسخة الكلاسيكية: مفيش زرار قراءة على الكروت */
+
   function isFarmerRole(u) { return !!u && (u.role === 'farmer' || u.role === 'admin'); }
 
   function applyRoleSurface() {
@@ -1146,7 +1149,7 @@
       titleRow.appendChild(el('h3', '', l.crop));
       // زر المتابعة مخفي لحد ما يشتغل تماماً على الموقع الحقيقي (المسار و الجدول موجودين).
       if (FOLLOW_UI_ENABLED && state.user && !l.is_mine) titleRow.appendChild(followButton(l));
-      titleRow.appendChild(speakButton(marketSpeech(l)));
+      var sbM = speakButton(marketSpeech(l)); if (sbM) titleRow.appendChild(sbM);
       body.appendChild(titleRow);
       var meta = el('p', 'muted');
       meta.textContent = l.area + ' · ' + l.governorate + (l.seller && l.seller.verified ? ' · ✓' : '');
@@ -1388,7 +1391,7 @@
       var body = cbody;
       var nameRow = el('div', 'card-title');
       nameRow.appendChild(el('b', '', c.name));
-      nameRow.appendChild(speakButton(charitySpeech(c)));
+      var sbC = speakButton(charitySpeech(c)); if (sbC) nameRow.appendChild(sbC);
       body.appendChild(nameRow);
       var line = el('p', 'small muted', [c.area, c.governorate].filter(Boolean).join(' · '));
       body.appendChild(line);
