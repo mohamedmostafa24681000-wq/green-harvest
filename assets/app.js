@@ -732,6 +732,30 @@
     }
   }
 
+  /* ---------- ظهور تدريجي مع السكرول (دفتر السوق) ---------- */
+  var revealObserver = null;
+  function initReveal() {
+    if (!('IntersectionObserver' in window)) return;
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('in');
+          revealObserver.unobserve(en.target);
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+    }
+    var nodes = document.querySelectorAll('.section > .wrap > *, .market-grid > *, .charity-list > *, .stats > *, .grid > *');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.classList.contains('reveal') || n.classList.contains('in')) continue;
+      n.classList.add('reveal');
+      var idx = n.parentNode ? Array.prototype.indexOf.call(n.parentNode.children, n) : 0;
+      n.style.transitionDelay = (Math.min(idx, 4) * 60) + 'ms';
+      revealObserver.observe(n);
+    }
+  }
+
   /* ---------- فصل الأدوار: كل دور يشوف أدواته بس ---------- */
   function isFarmerRole(u) { return !!u && (u.role === 'farmer' || u.role === 'admin'); }
 
@@ -828,6 +852,7 @@
       if (!res.ok) { if (grid) grid.textContent = failMessage(res); return; }
       state.listings = res.items;
       renderMarket(res.total);
+      initReveal();
     });
   }
 
@@ -1226,6 +1251,7 @@
     }).then(function () {
       applyRoleSurface();
       refreshAll();
+      initReveal();
       loadCharities();
       applyLang();
     });
