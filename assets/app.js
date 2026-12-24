@@ -786,7 +786,8 @@
   }
 
   function speakerSvg() {
-    return '<span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.speaker + '</svg></span>';
+    // نفس أيقونة المايك بتاعة الهيدر بالظبط
+    return '<span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mic + '</svg></span>';
   }
   function stopSvg() {
     return '<span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true">'
