@@ -46,6 +46,9 @@ if ($env('APP_DEBUG') !== null) { $cfg['app']['debug'] = $env('APP_DEBUG') === '
 if ($env('APP_BASE_URL') !== null) { $cfg['app']['base_url'] = $env('APP_BASE_URL'); }
 if ($env('WHATSAPP_CONTACT') !== null) { $cfg['app']['whatsapp_contact'] = $env('WHATSAPP_CONTACT'); }
 
+if ($env('OWNER_EMAIL') !== null) { $cfg['owner']['email'] = trim((string) $env('OWNER_EMAIL')); }
+if ($env('OWNER_PHONE') !== null) { $cfg['owner']['phone'] = trim((string) $env('OWNER_PHONE')); }
+
 if ($env('GEMINI_API_KEY') !== null) { $cfg['services']['gemini']['api_key'] = $env('GEMINI_API_KEY'); }
 if ($env('GEMINI_MODEL') !== null) { $cfg['services']['gemini']['model'] = $env('GEMINI_MODEL'); }
 if ($env('OPENWEATHER_API_KEY') !== null) { $cfg['services']['openweather']['api_key'] = $env('OPENWEATHER_API_KEY'); }

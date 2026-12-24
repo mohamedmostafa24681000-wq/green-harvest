@@ -43,6 +43,13 @@ function gh_auth_register()
     }
 
     $now = gh_now();
+    // حساب المالك: لو البريد أو الرقم مطابق للمالك المضبوط في الإعدادات، الدور يبقى admin.
+    $ownerEmail = strtolower(trim((string) gh_config('owner.email', '')));
+    $ownerPhone = gh_normalize_owner_phone((string) gh_config('owner.phone', ''));
+    if (($ownerEmail !== '' && strtolower($email) === $ownerEmail) || ($ownerPhone !== '' && $phone === $ownerPhone)) {
+        $role = 'admin';
+    }
+
     gh_exec(
         'INSERT INTO users (name, phone, email, password_hash, role, phone_verified, email_verified, is_active, created_at, updated_at)
          VALUES (?,?,?,?,?,0,0,1,?,?)',
@@ -223,4 +230,15 @@ function gh_auth_become_farmer()
     gh_audit('role_change', ['from' => 'buyer', 'to' => 'farmer'], (int) $user['id']);
     $fresh = gh_one('SELECT * FROM users WHERE id = ?', [(int) $user['id']]);
     gh_ok(['user' => gh_user_public($fresh), 'changed' => true]);
+}
+
+/** تطبيع رقم المالك بنفس طريقة أرقام المستخدمين. */
+function gh_normalize_owner_phone($raw)
+{
+    $raw = trim((string) $raw);
+    if ($raw === '') {
+        return '';
+    }
+    $n = gh_norm_phone($raw);
+    return $n === null ? '' : $n;
 }

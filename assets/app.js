@@ -1264,7 +1264,7 @@
         strip.appendChild(el('span', 'muted', failMessage(res)));
         return;
       }
-      var head = el('b', '', state.lang === 'en' ? 'Farm alerts (48h)' : 'تنبيهات الـ48 ساعة');
+      var head = el('b', '', state.lang === 'en' ? 'Farm alerts (48h)' : 'تنبيهات الطقس · 48 ساعة');
       strip.appendChild(head);
       if (!res.alerts.length) {
         strip.appendChild(el('span', 'ok', t('noAlerts')));

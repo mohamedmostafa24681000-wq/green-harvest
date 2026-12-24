@@ -32,6 +32,12 @@ return [
         'path'    => __DIR__ . '/../storage/greenharvest.sqlite',
     ],
 
+    'owner' => [
+        // حساب المالك بيتحوّل admin تلقائياً عند التسجيل (بالبريد أو الرقم). مفيش حساب بيتعمل من نفسه.
+        'email' => '',
+        'phone' => '',
+    ],
+
     'security' => [
         'session_ttl_days'        => 30,
         'session_cookie'          => 'gh_session',
