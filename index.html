@@ -268,13 +268,13 @@ body.dark .stat b{color:var(--on-brand)}
 .hero-media{position:relative;margin-top:20px}
 .hero-media>img{display:block;width:100%;height:clamp(340px,58vw,400px);object-fit:cover;object-position:center 45%;
   border-top:2px solid var(--brand-rule);border-bottom:2px solid var(--brand-rule)}
-.hero-board{position:absolute;inset-inline:15px;bottom:-12px;background:var(--surface);color:var(--ink);
+.hero-board{position:relative;inset:auto;margin:-12px 15px 0;background:var(--surface);color:var(--ink);
   border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .hero-board .pbrow{font-size:12px}
 @media(min-width:851px){
   .hero-media>img{height:500px}
   .hero-grid{grid-template-columns:1fr}
-  .hero-board{inset-inline:auto;left:15px;right:15px}
+  .hero-board{margin:-12px 15px 0}
 }
 
 </style>
