@@ -60,7 +60,7 @@ function gh_gemini_call_model($model, array $input, $systemInstruction, $maxToke
 {
     $svc = gh_service_gemini();
     $body = [
-        'model'              => $svc['model'],
+        'model'              => $model,
         'input'              => $input,
         'generation_config'  => [
             'temperature'       => $temperature,
