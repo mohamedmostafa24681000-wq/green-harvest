@@ -4,6 +4,10 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit("CLI only\n");
 }
+if (!defined('GH_APP')) {
+    define('GH_APP', true);
+}
+
 require __DIR__ . '/../app/config.php';
 require __DIR__ . '/../app/db.php';
 

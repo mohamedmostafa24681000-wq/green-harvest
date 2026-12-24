@@ -11,6 +11,7 @@ echo "[gh] waiting for database..."
 i=0
 while [ $i -lt 30 ]; do
   if php -r '
+    define("GH_APP", true);
     require "/var/www/html/app/config.php";
     require "/var/www/html/app/db.php";
     exit(gh_db_connected() ? 0 : 1);
