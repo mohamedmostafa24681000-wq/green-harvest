@@ -1115,6 +1115,8 @@
     api('charities/list').then(function (res) {
       if (!res.ok) return;
       state.charity = res.items;
+      var cc = $('charityCount');
+      if (cc) cc.textContent = res.items.length + (state.lang === 'en' ? ' ORGS' : ' جهة');
       renderCharities();
       initMap(res.items);
     });
