@@ -419,10 +419,15 @@ function gh_market_follow()
     if ((int) $listing['user_id'] === (int) $user['id']) {
         gh_fail('validation', 'ده محصولك إنت، مش محتاج تتابعه', 'This is your own listing', 422);
     }
-    $exists = gh_one('SELECT id FROM listing_follows WHERE user_id = ? AND listing_id = ?', [(int) $user['id'], $id]);
-    if ($exists === null) {
-        gh_exec('INSERT INTO listing_follows (user_id, listing_id, created_at) VALUES (?,?,?)', [(int) $user['id'], $id, gh_now()]);
+    try {
+        $exists = gh_one('SELECT id FROM listing_follows WHERE user_id = ? AND listing_id = ?', [(int) $user['id'], $id]);
+        if ($exists === null) {
+            gh_exec('INSERT INTO listing_follows (user_id, listing_id, created_at) VALUES (?,?,?)', [(int) $user['id'], $id, gh_now()]);
+        }
         gh_audit('listing_follow', ['listing_id' => $id], (int) $user['id']);
+    } catch (Throwable $e) {
+        gh_log('follow_failed', $e->getMessage());
+        gh_fail('server_error', 'مقدرناش نسجّل المتابعة. جرّب تاني.', 'Could not save the follow', 500, gh_debug() ? ['debug' => $e->getMessage()] : []);
     }
     gh_ok(['following' => true, 'listing_id' => $id]);
 }

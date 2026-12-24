@@ -30,7 +30,7 @@ function gh_health()
         }
     }
 
-    $expected = ['users', 'sessions', 'otp_codes', 'rate_limits', 'listings', 'orders', 'charities', 'donations', 'diagnoses', 'chat_messages', 'weather_subscriptions', 'audit_log'];
+    $expected = ['users', 'sessions', 'otp_codes', 'rate_limits', 'listings', 'orders', 'charities', 'donations', 'diagnoses', 'chat_messages', 'weather_subscriptions', 'audit_log', 'listing_follows'];
     $missing = array_values(array_diff($expected, $tables));
 
     gh_ok([
