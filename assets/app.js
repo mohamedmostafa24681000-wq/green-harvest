@@ -1093,6 +1093,7 @@
     if (pi) pi.addEventListener('change', pickImage);
     bind('sendChat', sendChat);
     bind('micBtn', function () { startVoice(null); });
+    bind('voiceCmdBtn', startCommand);
     bind('stopSpeakBtn', stopSpeak);
     bind('newListingBtn', openListingForm);
     bind('saveListingBtn', submitListing);
