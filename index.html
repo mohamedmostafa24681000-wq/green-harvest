@@ -261,6 +261,22 @@ body.dark .stat b{color:var(--on-brand)}
   .hero-art{min-height:0}
 }
 
+
+/* الهيرو: نص فوق، صورة full-bleed، لوحة سعر تتداخل 12px */
+.hero{padding-bottom:44px}
+.hero-grid{grid-template-columns:1fr;gap:0}
+.hero-media{position:relative;margin-top:20px}
+.hero-media>img{display:block;width:100%;height:clamp(340px,58vw,400px);object-fit:cover;object-position:center 45%;
+  border-top:2px solid var(--brand-rule);border-bottom:2px solid var(--brand-rule)}
+.hero-board{position:absolute;inset-inline:15px;bottom:-12px;background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.hero-board .pbrow{font-size:12px}
+@media(min-width:851px){
+  .hero-media>img{height:500px}
+  .hero-grid{grid-template-columns:1fr}
+  .hero-board{inset-inline:auto;left:15px;right:15px}
+}
+
 </style>
 </head>
 <body>
@@ -292,13 +308,16 @@ body.dark .stat b{color:var(--on-brand)}
       <a class="outline" href="#market" data-ar="السوق" data-en="Market">السوق</a>
     </div>
   </div>
-  <div class="hero-art reveal-img">
-    <figure class="hero-photo">
-      <img src="assets/img/hero-potatoes.jpg" alt="إيدين ماسكة بطاطس طازة" width="1200" height="800">
-      <figcaption class="ledgerline">PHOTO · JESHOOTS / UNSPLASH</figcaption>
-    </figure>
-  </div>
-</div></section>
+  
+</div>
+  <div class="hero-media">
+    <img src="assets/img/hero-potatoes.jpg" alt="إيدين ماسكة بطاطس طازة" width="1200" height="800">
+    <div class="priceboard hero-board" id="heroBoard">
+      <div class="pbhead"><span class="ledgerline">سوق اليوم</span><span class="ledgerline" id="heroBoardCount">—</span></div>
+      <div id="heroBoardRows"></div>
+      <div class="pbfoot ledgerline">سعر الكيلو بالجنيه · بيتحرك مع السوق</div>
+    </div>
+  </div></section>
 
 <section class="section" id="features"><div class="wrap">
   <div class="section-head">

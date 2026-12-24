@@ -732,6 +732,29 @@
     }
   }
 
+  /* ---------- لوحة أسعار الهيرو: أرقام حقيقية من السوق ---------- */
+  function renderHeroBoard() {
+    var box = $('heroBoardRows');
+    if (!box) return;
+    box.innerHTML = '';
+    var items = state.listings.slice(0, 4);
+    var cnt = $('heroBoardCount');
+    if (cnt) cnt.textContent = items.length ? (items.length + ' محصول') : '';
+    if (!items.length) {
+      var empty = el('div', 'pbrow');
+      empty.appendChild(el('span', 'name', state.lang === 'en' ? 'No prices yet' : 'مفيش أسعار لسه'));
+      box.appendChild(empty);
+      return;
+    }
+    items.forEach(function (l) {
+      var row = el('div', 'pbrow');
+      row.appendChild(el('span', 'name', l.crop));
+      row.appendChild(el('span', 'leader'));
+      row.appendChild(el('span', 'amt', Number(l.price_per_kg).toFixed(2)));
+      box.appendChild(row);
+    });
+  }
+
   /* ---------- ظهور تدريجي مع السكرول (دفتر السوق) ---------- */
   var revealObserver = null;
   function initReveal() {
@@ -852,6 +875,7 @@
       if (!res.ok) { if (grid) grid.textContent = failMessage(res); return; }
       state.listings = res.items;
       renderMarket(res.total);
+      renderHeroBoard();
       initReveal();
     });
   }
