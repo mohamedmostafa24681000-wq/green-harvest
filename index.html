@@ -406,13 +406,20 @@ body.dark{--edge:#3E6B4C}
 .academy{box-shadow:4px 4px 0 var(--edge)}
 .topbar .authbtn,.hero .primary{box-shadow:none}
 
+
+/* لوحة حالة الخدمات: للأدمن بس، صف لكل خدمة */
+.admin-status{margin-top:14px;padding:11px 12px;border:1.5px solid var(--edge);border-radius:var(--r-card);background:var(--surface-2)}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:11px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.status-row:last-child{border-bottom:0}
+.status-row .badge{margin:0}
+
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
   <div class="brand"><div class="logo"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/></svg></span></div><span class="en brandname">GREEN HARVEST</span></div>
   <nav class="navlinks">
-    <a href="#features" data-ar="المميزات" data-en="Features">المميزات</a>
+    <a href="#doctor" data-ar="طبيب النبات" data-en="Plant doctor">طبيب النبات</a>
     <a href="#doctor" data-ar="طبيب النبات" data-en="Plant Doctor">طبيب النبات</a>
     <a href="#market" data-ar="السوق" data-en="Market">السوق</a>
     <a href="#charity" data-ar="التبرع" data-en="Donation">التبرع</a>
@@ -448,19 +455,7 @@ body.dark{--edge:#3E6B4C}
     </div>
   </div></section>
 
-<section class="section" id="features"><div class="wrap">
-  <div class="section-head ruled">
-    <div class="ruleline"><span class="kicker">SYSTEM STATUS</span><span class="ledgerline count" id="statusCount">4 خدمات</span></div>
-    <h2 data-ar="حالة الخدمات" data-en="Service status">حالة الخدمات</h2>
-    <p data-ar="بنقولك بصراحة إيه اللي شغال و إيه اللي لسه محتاج مفتاح." data-en="We tell you plainly what works and what still needs a key.">بنقولك بصراحة إيه اللي شغال و إيه اللي لسه محتاج مفتاح.</p>
-  </div>
-  <div class="feature-state">
-    <span data-ar="الذكاء الاصطناعي" data-en="AI">الذكاء الاصطناعي</span><span class="badge off" id="stAi">…</span>
-    <span data-ar="الطقس" data-en="Weather">الطقس</span><span class="badge off" id="stWeather">…</span>
-    <span data-ar="قاعدة البيانات" data-en="Database">قاعدة البيانات</span><span class="badge off" id="stDb">…</span>
-    <span data-ar="التحقق من الرقم" data-en="Phone verification">التحقق من الرقم</span><span class="badge off" id="stOtp">…</span>
-  </div>
-</div></section>
+
 
 <section class="section" id="doctor" style="background:var(--surface2)"><div class="wrap">
   <div class="section-head ruled">
@@ -652,6 +647,13 @@ body.dark{--edge:#3E6B4C}
     <p class="small muted" style="margin:8px 0 0" data-ar="ده مجرد تواصل مع الفريق — مش تحقق رسمي من الرقم." data-en="This just opens a chat with the team — it is not phone verification.">ده مجرد تواصل مع الفريق — مش تحقق رسمي من الرقم.</p>
   </div>
   <div class="modal-actions">
+    <div id="adminStatus" class="admin-status" style="display:none">
+      <div class="ledgerline" style="margin-bottom:6px">حالة الخدمات · ADMIN</div>
+      <div class="status-row"><span data-ar="الذكاء الاصطناعي" data-en="AI">الذكاء الاصطناعي</span><span class="badge off" id="stAi">…</span></div>
+      <div class="status-row"><span data-ar="الطقس" data-en="Weather">الطقس</span><span class="badge off" id="stWeather">…</span></div>
+      <div class="status-row"><span data-ar="قاعدة البيانات" data-en="Database">قاعدة البيانات</span><span class="badge off" id="stDb">…</span></div>
+      <div class="status-row"><span data-ar="التحقق من الرقم" data-en="Phone verification">التحقق من الرقم</span><span class="badge off" id="stOtp">…</span></div>
+    </div>
     <button class="outline" id="roleUpgradeBtn" style="display:none" data-ar="حوّل حسابي لمزارع" data-en="Switch my account to farmer">حوّل حسابي لمزارع</button>
     <button class="outline" id="accVerifyBtn" data-ar="تأكيد الرقم" data-en="Verify phone">تأكيد الرقم</button>
     <button class="outline" id="logoutBtn" data-ar="خروج" data-en="Log out">خروج</button>

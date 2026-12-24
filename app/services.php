@@ -15,8 +15,9 @@ function gh_service_gemini()
 
 function gh_service_weather()
 {
-    $key = trim((string) gh_config('services.openweather.api_key', ''));
-    return ['configured' => $key !== '', 'provider' => 'openweather'];
+    // Open-Meteo: مفيش مفتاح، فالميزة متفعّلة دايمًا. (الترخيص المجاني للتقييم فقط،
+    // مش للاستخدام التجاري — راجع الملاحظة في app/handlers/weather.php.)
+    return ['configured' => true, 'provider' => 'open-meteo'];
 }
 
 function gh_service_otp()
@@ -53,7 +54,7 @@ function gh_meta()
         'features' => [
             'ai'       => ['configured' => $ai['configured'], 'provider' => 'gemini', 'model' => $ai['model']],
             'chatbot'  => ['configured' => $ai['configured'], 'provider' => 'gemini'],
-            'weather'  => ['configured' => $weather['configured'], 'provider' => 'openweather'],
+            'weather'  => ['configured' => $weather['configured'], 'provider' => 'open-meteo'],
             'maps'     => ['configured' => true, 'provider' => 'leaflet+openstreetmap', 'needs_key' => false],
             'otp'      => $otp,
             'database' => ['connected' => gh_db_connected(), 'driver' => gh_db_driver()],

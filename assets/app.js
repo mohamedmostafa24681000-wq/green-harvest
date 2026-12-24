@@ -320,6 +320,9 @@
   function openAccount() {
     var u = state.user;
     if (!u) return;
+    var adminBox = $('adminStatus');
+    if (adminBox) adminBox.style.display = (u.role === 'admin') ? '' : 'none';
+    if (u.role === 'admin' && state.meta) fillFeatures();
     $('accName').textContent = u.name;
     $('accPhone').textContent = u.phone;
     $('accRole').textContent = u.role;
@@ -1362,6 +1365,7 @@
   }
 
   function fillFeatures() {
+    if (!state.meta || !state.meta.features) return;
     var f = state.meta.features;
     var mark = function (id, ok) {
       var n = $(id);
