@@ -31,6 +31,34 @@ function gh_gemini_call(array $input, $systemInstruction = '', $maxTokens = 1200
     if (!$svc['configured']) {
         return ['ok' => false, 'status' => 0, 'error' => 'not_configured', 'text' => ''];
     }
+
+    // الموديل الأساسي ممكن يرجع 503 وقت الزحمة. بنجرّب موديلات بديلة قبل ما نقول للسيرفر لأ.
+    $models = array_values(array_unique(array_filter(array_merge(
+        [$svc['model']],
+        (array) gh_config('services.gemini.fallback_models', [])
+    ))));
+    $last = ['ok' => false, 'status' => 0, 'error' => 'no_model', 'text' => ''];
+    foreach ($models as $m) {
+        $res = gh_gemini_call_model($m, $input, $systemInstruction, $maxTokens, $temperature);
+        if ($res['ok']) {
+            return $res;
+        }
+        $last = $res;
+        $retryable = ($res['status'] >= 500) || $res['status'] === 429
+            || stripos((string) $res['error'], 'high demand') !== false
+            || stripos((string) $res['error'], 'overloaded') !== false;
+        if (!$retryable) {
+            return $res;
+        }
+        gh_log('gemini_model_fallback', $m . ' -> ' . $res['error']);
+    }
+    return $last;
+}
+
+/** نداء لموديل واحد محدد. */
+function gh_gemini_call_model($model, array $input, $systemInstruction, $maxTokens, $temperature)
+{
+    $svc = gh_service_gemini();
     $body = [
         'model'              => $svc['model'],
         'input'              => $input,
