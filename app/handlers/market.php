@@ -412,11 +412,11 @@ function gh_market_follow()
     if ($id <= 0) {
         gh_fail('validation', 'مطلوب رقم المحصول', 'Listing id required');
     }
-    $listing = gh_one('SELECT id, user_id FROM listings WHERE id = ?', [$id]);
+    $listing = gh_one('SELECT id, seller_id FROM listings WHERE id = ?', [$id]);
     if ($listing === null) {
         gh_fail('not_found', 'المحصول ده مش موجود', 'Listing not found', 404);
     }
-    if ((int) $listing['user_id'] === (int) $user['id']) {
+    if ((int) $listing['seller_id'] === (int) $user['id']) {
         gh_fail('validation', 'ده محصولك إنت، مش محتاج تتابعه', 'This is your own listing', 422);
     }
     try {
