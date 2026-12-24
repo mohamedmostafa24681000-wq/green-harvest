@@ -876,6 +876,8 @@
         ph.alt = l.crop;
         ph.loading = 'lazy';
         img.appendChild(ph);
+      } else {
+        img.appendChild(el('span', 'photo-todo', 'PHOTO · ' + (state.lang === 'en' ? 'COMING SOON' : 'قريباً')));
       }
       card.appendChild(img);
       if (photo && photo.credit) card.appendChild(el('div', 'credit', photo.credit));
