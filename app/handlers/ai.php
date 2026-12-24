@@ -80,7 +80,8 @@ function gh_gemini_call_model($model, array $input, $systemInstruction, $maxToke
             'x-goog-api-key: ' . trim((string) gh_config('services.gemini.api_key', '')),
         ],
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 45,
+        // 18 ثانية لكل موديل: لو الأساسي مزنوق، نجرّب البديل بسرعة بدل ما نعلّق المستخدم.
+        CURLOPT_TIMEOUT        => 18,
         CURLOPT_SSL_VERIFYPEER => true,
     ]);
     $raw = curl_exec($ch);
