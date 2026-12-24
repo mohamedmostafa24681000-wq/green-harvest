@@ -751,13 +751,116 @@
     shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
     flask: '<path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-8V3"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>'
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',
+    speaker: '<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>',
+    stop: '<path d="M6 6h12v12H6z"/>'
   };
   function icon(name, cls) {
     var wrap = document.createElement('span');
     wrap.className = 'licon ' + (cls || '');
     wrap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.leaf) + '</svg>';
     return wrap;
+  }
+
+  /* ---------- قراءة الكارت بصوت عالي ---------- */
+  var cardUtter = null;
+  var cardBtn = null;
+
+  function arabicVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    var eg = null, sa = null, anyAr = null;
+    for (var i = 0; i < vs.length; i++) {
+      var lg = (vs[i].lang || '').toLowerCase();
+      if (lg === 'ar-eg' || lg.indexOf('ar-eg') === 0) { eg = eg || vs[i]; }
+      else if (lg === 'ar-sa' || lg.indexOf('ar-sa') === 0) { sa = sa || vs[i]; }
+      else if (lg.indexOf('ar') === 0) { anyAr = anyAr || vs[i]; }
+    }
+    return eg || sa || anyAr;
+  }
+
+  function stopCardSpeech() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    cardUtter = null;
+    if (cardBtn) { cardBtn.classList.remove('speaking'); cardBtn.innerHTML = speakerSvg(); cardBtn = null; }
+  }
+
+  function speakerSvg() {
+    return '<span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.speaker + '</svg></span>';
+  }
+  function stopSvg() {
+    return '<span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.stop + '</svg></span>';
+  }
+
+  function speakCard(btn, text) {
+    if (!('speechSynthesis' in window)) {
+      toast(state.lang === 'en' ? 'This browser cannot read text aloud.' : 'المتصفح ده مش بيدعم القراءة بصوت.', 'warn');
+      return;
+    }
+    if (cardBtn === btn) { stopCardSpeech(); return; }
+    stopCardSpeech();
+    var v = arabicVoice();
+    if (!v) {
+      toast(state.lang === 'en'
+        ? 'No Arabic voice is installed on this device, so reading aloud is off.'
+        : 'مفيش صوت عربي متاح على الجهاز ده، فالقراءة بصوت متوقفة.', 'warn');
+      return;
+    }
+    var u = new SpeechSynthesisUtterance(text);
+    u.voice = v;
+    u.lang = v.lang || 'ar-EG';
+    u.rate = 0.98;
+    u.onend = function () { if (cardBtn === btn) stopCardSpeech(); };
+    u.onerror = function () { if (cardBtn === btn) stopCardSpeech(); };
+    cardUtter = u;
+    cardBtn = btn;
+    btn.classList.add('speaking');
+    btn.innerHTML = stopSvg();
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakButton(text) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'speakbtn';
+    b.setAttribute('aria-label', state.lang === 'en' ? 'Read this card aloud' : 'اقرأ الكارت بصوت');
+    b.innerHTML = speakerSvg();
+    b.onclick = function (e) { e.stopPropagation(); speakCard(b, text); };
+    return b;
+  }
+
+  function marketSpeech(l) {
+    var parts = [];
+    if (state.lang === 'en') {
+      parts.push(String(l.crop));
+      if (l.area) parts.push('in ' + l.area);
+      if (l.governorate) parts.push(l.governorate);
+      parts.push(Number(l.price_per_kg) + ' pounds per kilo');
+      parts.push('available ' + Number(l.remaining_kg) + ' kilos');
+      return parts.join(', ');
+    }
+    parts.push('محصول ' + String(l.crop));
+    if (l.area) parts.push('منطقة ' + l.area);
+    if (l.governorate) parts.push('محافظة ' + l.governorate);
+    parts.push('السعر ' + Number(l.price_per_kg) + ' جنيه للكيلو');
+    parts.push('المتاح ' + Number(l.remaining_kg) + ' كيلو');
+    return parts.join('، ') + '.';
+  }
+
+  function charitySpeech(c) {
+    var parts = [];
+    if (state.lang === 'en') {
+      parts.push(String(c.name));
+      if (c.area) parts.push(c.area);
+      if (c.governorate) parts.push(c.governorate);
+      parts.push(c.verified ? 'verified organisation' : (c.is_demo ? 'demo row, not a real organisation' : 'not verified yet'));
+      return parts.join(', ');
+    }
+    parts.push(String(c.name));
+    if (c.area) parts.push('منطقة ' + c.area);
+    if (c.governorate) parts.push('محافظة ' + c.governorate);
+    parts.push(c.verified ? 'جهة موثقة' : (c.is_demo ? 'صف تجريبي، مش جهة حقيقية' : 'لسه مش موثقة'));
+    return parts.join('، ') + '.';
   }
 
   /* ---------- لوحة أسعار الهيرو: أرقام حقيقية من السوق ---------- */
@@ -947,6 +1050,7 @@
       var titleRow = el('div', 'card-title');
       titleRow.appendChild(icon(cropIconName(l.crop)));
       titleRow.appendChild(el('h3', '', l.crop));
+      titleRow.appendChild(speakButton(marketSpeech(l)));
       body.appendChild(titleRow);
       var meta = el('p', 'muted');
       meta.textContent = l.area + ' · ' + l.governorate + (l.seller && l.seller.verified ? ' · ✓' : '');
@@ -1181,8 +1285,13 @@
       var ic = el('div', 'charity-icon');
       ic.appendChild(icon(c.verified ? 'shield' : (c.is_demo ? 'flask' : 'heart')));
       card.appendChild(ic);
-      var body = el('div');
-      body.appendChild(el('b', '', c.name));
+      var cbody = el('div');
+      cbody.className = 'charity-body';
+      var body = cbody;
+      var nameRow = el('div', 'card-title');
+      nameRow.appendChild(el('b', '', c.name));
+      nameRow.appendChild(speakButton(charitySpeech(c)));
+      body.appendChild(nameRow);
       var line = el('p', 'small muted', [c.area, c.governorate].filter(Boolean).join(' · '));
       body.appendChild(line);
       if (c.is_demo) body.appendChild(el('span', 'badge demo', t('demoRow')));
@@ -1307,6 +1416,7 @@
   function boot() {
     applyTheme(localStorage.getItem('gh_theme') === 'dark');
     var lb = $('langBtn');
+    window.addEventListener('beforeunload', stopCardSpeech);
     if (lb) lb.onclick = function () { state.lang = state.lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('gh_lang', state.lang); applyLang(); };
     var tb = $('themeBtn');
     if (tb) tb.onclick = function () { applyTheme(!document.body.classList.contains('dark')); };

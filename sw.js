@@ -1,5 +1,5 @@
 /* Service worker: نسخة الكاش متغيّرة مع كل إصدار، عشان ما يعلقش على نسخة قديمة. */
-const VERSION = 'gh-v33-20261224-owner';
+const VERSION = 'gh-v34-20261224-speak';
 const SHELL = [
   './',
   './index.html',
