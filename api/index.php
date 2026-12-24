@@ -33,6 +33,7 @@ $routes = [
     'auth/otp/request'     => 'gh_auth_otp_request',
     'auth/otp/verify'      => 'gh_auth_otp_verify',
     'auth/password/change' => 'gh_auth_password_change',
+    'auth/become-farmer'   => 'gh_auth_become_farmer',
 
     // سوق
     'market/listings'      => 'gh_market_listings',

@@ -25,6 +25,7 @@ body.modal-open{overflow:hidden}
 @media(max-width:560px){.navtools .primary{padding:9px 12px;font-size:13px}.navtools{gap:6px}}
 
 .muted{color:var(--muted)}.small{font-size:13px}
+.rolehint{font-size:12px;color:var(--muted);align-self:center;max-width:320px;line-height:1.6}
 .badge{display:inline-block;background:var(--surface2);color:var(--text);border-radius:50px;padding:3px 10px;font-size:12px;font-weight:800;margin-inline-start:6px}
 .badge.ok{background:#d8f0c6;color:#1c5228}.badge.off{background:#f6e2c8;color:#7a4a10}.badge.demo{background:#fde8b8;color:#7a5510}
 .st-pending{background:#fdf1c8;color:#7a5510}.st-accepted{background:#d8f0c6;color:#1c5228}.st-rejected,.st-cancelled{background:#f6d6d6;color:#8a2020}.st-completed{background:#d6e9f6;color:#164a6b}
@@ -184,6 +185,7 @@ body.modal-open{overflow:hidden}
     <button class="primary" id="marketSearchBtn" data-ar="بحث" data-en="Search">بحث</button>
     <button class="outline" id="newListingBtn" data-ar="أضف محصولك" data-en="List your harvest">أضف محصولك</button>
     <button class="outline" id="ordersBtn" data-ar="طلباتي" data-en="My orders">طلباتي</button>
+    <span class="rolehint" id="farmerHint" data-ar="عرض المحصول والتبرع متاحين لحسابات المزارعين." data-en="Listing a crop and donating surplus are for farmer accounts.">عرض المحصول والتبرع متاحين لحسابات المزارعين.</span>
   </div>
   <div class="market-grid" id="marketGrid"></div>
 </div></section>
@@ -203,7 +205,7 @@ body.modal-open{overflow:hidden}
       <div class="charity-list" id="charityList"></div>
       <div class="notice" style="margin-top:14px" data-ar="الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية." data-en="Real charities are published only after their data is verified and they confirm they accept produce. Rows marked demo are not real organisations.">الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية.</div>
     </div>
-    <div class="panel">
+    <div class="panel" id="donationPanel">
       <h3 data-ar="جهّز طلب التبرع" data-en="Prepare a donation offer">جهّز طلب التبرع</h3>
       <label data-ar="نوع المحصول" data-en="Crop type">نوع المحصول</label>
       <input id="donCrop" placeholder="مثلاً: بطاطس">
@@ -311,6 +313,7 @@ body.modal-open{overflow:hidden}
     <p class="small muted" style="margin:8px 0 0" data-ar="ده مجرد تواصل مع الفريق — مش تحقق رسمي من الرقم." data-en="This just opens a chat with the team — it is not phone verification.">ده مجرد تواصل مع الفريق — مش تحقق رسمي من الرقم.</p>
   </div>
   <div class="modal-actions">
+    <button class="outline" id="roleUpgradeBtn" style="display:none" data-ar="حوّل حسابي لمزارع" data-en="Switch my account to farmer">حوّل حسابي لمزارع</button>
     <button class="outline" id="accVerifyBtn" data-ar="تأكيد الرقم" data-en="Verify phone">تأكيد الرقم</button>
     <button class="outline" id="logoutBtn" data-ar="خروج" data-en="Log out">خروج</button>
   </div>

@@ -224,6 +224,7 @@
       state.user = res.user;
       hideModal('authModal');
       renderAuthButton();
+      applyRoleSurface();
       toast(state.lang === 'en' ? 'Signed in' : 'أهلاً بيك');
       refreshAll();
       if (!res.user.phone_verified && requireVerify()) openAuth('otp');
@@ -257,6 +258,7 @@
       }
       state.user = res.user;
       renderAuthButton();
+      applyRoleSurface();
       toast(state.lang === 'en' ? 'Account created' : 'تم إنشاء الحساب');
       var otp = res.otp || {};
       if (otp.sent) {
@@ -264,7 +266,11 @@
         toast(t('codeSent'));
       } else if (otp.reason === 'not_configured' || otp.reason === 'no_email' || otp.reason === 'send_failed') {
         hideModal('authModal');
-        toast((otp.message || '') + ' ' + (state.lang === 'en' ? 'You can browse now; verification is needed before selling or ordering.' : 'تقدر تتصفح دلوقتي، والتحقق مطلوب قبل البيع أو الطلب.'), 'warn');
+        var needVerify = !state.meta || state.meta.require_phone_verified !== false;
+        var extra = needVerify
+          ? (state.lang === 'en' ? 'You can browse now; verification is needed before selling or ordering.' : 'تقدر تتصفح دلوقتي، والتحقق مطلوب قبل البيع أو الطلب.')
+          : (state.lang === 'en' ? 'You can list and order right away.' : 'تقدر تعرض و تطلب على طول.');
+        toast((otp.message || '') + ' ' + extra, 'warn');
       } else {
         hideModal('authModal');
       }
@@ -726,6 +732,42 @@
     }
   }
 
+  /* ---------- فصل الأدوار: كل دور يشوف أدواته بس ---------- */
+  function isFarmerRole(u) { return !!u && (u.role === 'farmer' || u.role === 'admin'); }
+
+  function applyRoleSurface() {
+    var u = state.user;
+    var farmer = isFarmerRole(u);
+    var buyer = !!u && u.role === 'buyer';
+    var pub = $('newListingBtn');
+    if (pub) pub.style.display = farmer ? '' : 'none';
+    var don = $('donationPanel');
+    if (don) don.style.display = farmer ? '' : 'none';
+    var hint = $('farmerHint');
+    if (hint) hint.style.display = farmer ? 'none' : '';
+    var up = $('roleUpgradeBtn');
+    if (up) up.style.display = buyer ? '' : 'none';
+    var ord = $('ordersBtn');
+    if (ord) ord.style.display = u ? '' : 'none';
+  }
+
+  function becomeFarmer() {
+    if (!confirm(state.lang === 'en'
+      ? 'Switch this account to a farmer account? You will be able to list crops and donate surplus.'
+      : 'تحوّل حسابك لمزارع؟ هتقدر تعرض محصولك و تتبرع بالفائض.')) return;
+    api('auth/become-farmer', { method: 'POST', body: { confirm: true } }).then(function (res) {
+      if (!guard(res, function (r) {
+        state.user = r.user;
+        hideModal('accountModal');
+        applyRoleSurface();
+        renderAuthButton();
+        toast(state.lang === 'en' ? 'Your account is now a farmer account.' : 'حسابك بقى حساب مزارع ✓');
+      })) {
+        toast(failMessage(res), 'err');
+      }
+    });
+  }
+
   /* ---------- الإيميل: فحص واضح قبل الإرسال ---------- */
   function emailProblem(v) {
     var e = String(v || '').trim();
@@ -1145,6 +1187,7 @@
     bind('otpShowBtn', function () { $('otpStep2').style.display = 'block'; });
     bind('logoutBtn', doLogout);
     bind('accVerifyBtn', function () { hideModal('accountModal'); openAuth('otp'); });
+    bind('roleUpgradeBtn', becomeFarmer);
     bind('toRegister', function () { openAuth('register'); });
     bind('toLogin', function () { openAuth('login'); });
     bind('diagnoseBtn', doDiagnose);
@@ -1181,6 +1224,7 @@
       if (res.ok) { state.meta = res; fillFeatures(); }
       return loadMe();
     }).then(function () {
+      applyRoleSurface();
       refreshAll();
       loadCharities();
       applyLang();

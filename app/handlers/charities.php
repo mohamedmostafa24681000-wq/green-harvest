@@ -74,6 +74,7 @@ function gh_donations_create()
 {
     gh_require_json_post();
     $user = gh_require_user();
+    gh_require_role(['farmer', 'admin']);
     gh_rate_hit('donation_create', gh_ip() . '|' . $user['id'], 20, 3600);
 
     $crop = gh_text(gh_input('crop'), 120);

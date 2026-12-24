@@ -190,3 +190,37 @@ function gh_email_problem($email)
     }
     return 'الإيميل مش صحيح، راجعه';
 }
+
+/**
+ * تحويل حساب مشتري لمزارع — بطلب صريح من المستخدم نفسه.
+ * مفيش تحويل تلقائي: لازم المستخدم يضغط الزرار و يأكد.
+ */
+function gh_auth_become_farmer()
+{
+    gh_require_json_post();
+    $user = gh_require_user();
+    $confirm = gh_input('confirm');
+    if ($confirm !== true && $confirm !== 1 && $confirm !== '1' && $confirm !== 'true') {
+        gh_fail(
+            'validation',
+            'لازم تأكد إنك عايز تحوّل حسابك لمزارع.',
+            'Confirm that you want a farmer account.',
+            422
+        );
+    }
+    if ($user['role'] === 'farmer' || $user['role'] === 'admin') {
+        gh_ok(['user' => $user, 'changed' => false]);
+    }
+    if ($user['role'] !== 'buyer') {
+        gh_fail(
+            'forbidden',
+            'الحساب ده مش حساب مشتري، فمش بيتحوّل من هنا.',
+            'Only buyer accounts can switch to farmer here.',
+            403
+        );
+    }
+    gh_exec('UPDATE users SET role = ?, updated_at = ? WHERE id = ?', ['farmer', gh_now(), (int) $user['id']]);
+    gh_audit('role_change', ['from' => 'buyer', 'to' => 'farmer'], (int) $user['id']);
+    $fresh = gh_one('SELECT * FROM users WHERE id = ?', [(int) $user['id']]);
+    gh_ok(['user' => gh_user_public($fresh), 'changed' => true]);
+}
