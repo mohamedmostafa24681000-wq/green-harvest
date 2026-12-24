@@ -29,7 +29,7 @@ function gh_auth_register()
         $errors['role'] = 'نوع الحساب غير معروف';
     }
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'الإيميل مش صحيح';
+        $errors['email'] = gh_email_problem($email);
     }
     if ($errors) {
         gh_fail('validation', 'راجع البيانات', 'Please check the form', 422, ['fields' => $errors]);
@@ -156,4 +156,37 @@ function gh_auth_password_change()
     gh_session_create((int) $user['id']);
     gh_audit('password_change', null, (int) $user['id']);
     gh_ok(['changed' => true]);
+}
+
+/**
+ * سبب رفض الإيميل بكلام واضح، عشان الغلطة تبان (زي & مكان @).
+ * بيرجّع رسالة عربية قصيرة.
+ */
+function gh_email_problem($email)
+{
+    $email = (string) $email;
+    $atPos = strpos($email, '@');
+    if (strpos($email, '&') !== false && $atPos === false) {
+        return 'في علامة & مكان @ في الإيميل';
+    }
+    if ($atPos === false) {
+        return 'الإيميل ناقص @ — اكتبه بالشكل you@example.com';
+    }
+    if (strpos($email, ' ') !== false || strpos($email, "\t") !== false) {
+        return 'في مسافة جوه الإيميل، شيلها';
+    }
+    if ($atPos === 0) {
+        return 'الإيميل ناقص الاسم قبل @';
+    }
+    $domain = substr($email, $atPos + 1);
+    if ($domain === '') {
+        return 'الإيميل ناقص الجزء اللي بعد @';
+    }
+    if (strpos($domain, '.') === false) {
+        return 'الإيميل ناقص امتداد بعد @ زي .com';
+    }
+    if (strpos($domain, '&') !== false || strpos($domain, '@') !== false) {
+        return 'في علامة غلط في الجزء اللي بعد @';
+    }
+    return 'الإيميل مش صحيح، راجعه';
 }

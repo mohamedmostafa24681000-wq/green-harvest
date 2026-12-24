@@ -231,6 +231,14 @@
   }
 
   function doRegister() {
+    var problem = emailProblem($('regEmail').value);
+    if (problem) {
+      showEmailHint(problem);
+      $('authErr').textContent = problem;
+      $('regEmail').focus();
+      return;
+    }
+    showEmailHint('');
     var body = {
       name: $('regName').value.trim(),
       phone: $('regPhone').value.trim(),
@@ -718,6 +726,51 @@
     }
   }
 
+  /* ---------- الإيميل: فحص واضح قبل الإرسال ---------- */
+  function emailProblem(v) {
+    var e = String(v || '').trim();
+    var en = state.lang === 'en';
+    if (!e) return en ? 'Enter your email address.' : 'اكتب الإيميل.';
+    if (/\s/.test(e)) return en ? 'Remove the spaces from the email.' : 'في مسافة جوه الإيميل، شيلها.';
+    var at = e.indexOf('@');
+    if (at === -1) {
+      if (e.indexOf('&') !== -1) return en ? 'Use @ instead of & in the email.' : 'في علامة & مكان @ — اكتب @ بدالها.';
+      return en ? 'The email needs an @ — like you@example.com' : 'الإيميل ناقص @ — اكتبه بالشكل you@example.com';
+    }
+    if (at === 0) return en ? 'The email needs a name before the @.' : 'الإيميل ناقص الاسم قبل @.';
+    if (e.indexOf('@', at + 1) !== -1) return en ? 'There is more than one @ in the email.' : 'في أكتر من @ في الإيميل.';
+    var domain = e.slice(at + 1);
+    if (!domain) return en ? 'The email needs something after the @.' : 'الإيميل ناقص الجزء اللي بعد @.';
+    if (domain.indexOf('&') !== -1) return en ? 'Use a dot in the domain, not &.' : 'الجزء اللي بعد @ فيه & — المفروض نقطة زي .com';
+    if (domain.indexOf('.') === -1) return en ? 'The domain needs an ending, like .com' : 'الإيميل ناقص امتداد بعد @ زي .com';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e)) return en ? 'That email does not look right. Check it.' : 'الإيميل شكله مش مظبوط، راجعه.';
+    return '';
+  }
+
+  function showEmailHint(msg) {
+    var h = $('emailHint');
+    if (h) h.textContent = msg || '';
+  }
+
+  /* ---------- شريط التنقل السفلي: القسم الحالي ---------- */
+  function markActiveNav() {
+    var links = document.querySelectorAll('.bottomnav a');
+    if (!links.length) return;
+    var ids = ['home', 'doctor', 'market', 'charity'];
+    var current = 'home';
+    for (var i = 0; i < ids.length; i++) {
+      var n = ids[i] === 'home' ? null : $(ids[i]);
+      if (!n) continue;
+      if (n.getBoundingClientRect().top <= 120) current = ids[i];
+    }
+    for (var j = 0; j < links.length; j++) {
+      var href = links[j].getAttribute('href') || '';
+      var key = href === '#' || href === '' ? 'home' : href.replace('#', '');
+      if (key === current) links[j].classList.add('active');
+      else links[j].classList.remove('active');
+    }
+  }
+
   /* ---------- السوق ---------- */
   function loadListings() {
     var q = [];
@@ -1113,6 +1166,10 @@
       if (n) n.addEventListener('keydown', function (e) { if (e.key === 'Enter') loadListings(); });
     });
     var fg = $('fGov'); if (fg) fg.addEventListener('change', loadListings);
+    var re = $('regEmail');
+    if (re) re.addEventListener('input', function () { showEmailHint(emailProblem(re.value)); });
+    window.addEventListener('scroll', markActiveNav, { passive: true });
+    markActiveNav();
     var ci = $('chatInput');
     if (ci) ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendChat(); });
 
