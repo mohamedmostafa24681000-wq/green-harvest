@@ -980,6 +980,7 @@
     if (/طماطم|tomato/.test(c)) return 'tomato';
     if (/فلفل|pepper|شطة|chilli/.test(c)) return 'pepper';
     if (/بصل|onion/.test(c)) return 'onion';
+    if (/بطاط|potato/.test(c)) return 'leaf';
     return 'leaf';
   }
 
@@ -987,7 +988,10 @@
     var c = (crop || '').toLowerCase();
     if (/طماطم|tomato/.test(c)) return { src: 'assets/img/tomatoes.jpg', credit: 'PHOTO · SERJAN MIDILI / UNSPLASH' };
     if (/فلفل|pepper|شطة|chilli/.test(c)) return { src: 'assets/img/peppers.jpg', credit: 'PHOTO · WILFREDO RODRÍGUEZ · CC0' };
-    if (/بصل|onion/.test(c)) return { src: 'assets/img/onions.jpg', credit: 'PHOTO · GAURAV DHWAJ KHADKA · CC BY-SA 4.0' };
+    if (/خيار|cucumber/.test(c)) return { src: 'assets/img/cucumber.jpg', credit: 'PHOTO · UNSPLASH' };
+    if (/بصل|onion/.test(c)) return { src: 'assets/img/onion.jpg', credit: 'PHOTO · UNSPLASH' };
+    if (/سبانخ|ورقيات|خضرة|جرجير|greens|spinach|lettuce|ملوخية/.test(c)) return { src: 'assets/img/greens.jpg', credit: 'PHOTO · UNSPLASH' };
+    if (/بطاط|potato/.test(c)) return { src: 'assets/img/hero-potatoes.jpg', credit: 'PHOTO · JESHOOTS / UNSPLASH' };
     return null;
   }
 
