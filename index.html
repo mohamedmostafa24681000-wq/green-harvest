@@ -347,11 +347,26 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
 .market-img img{transition:transform 700ms cubic-bezier(.22,.61,.36,1)}
 .market-card:hover .market-img img{transform:scale(1.03)}
 
+
+.licon{display:inline-flex;align-items:center;justify-content:center;vertical-align:-4px}
+.licon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:miter;stroke-linecap:square}
+.h3icon{display:flex;align-items:center;gap:8px}
+.h3icon .licon svg{width:24px;height:24px;stroke:var(--brand)}
+.logo .licon svg{width:22px;height:22px;stroke:var(--brand)}
+.iconbtn .licon svg{width:20px;height:20px}
+.smallbtn .licon svg{width:18px;height:18px;stroke:currentColor}
+.academy-art .licon svg{width:84px;height:84px;stroke:var(--on-brand);stroke-width:1}
+button .licon svg{stroke:currentColor}
+/* شريط صورة قصير للكروت اللي ملهاش صورة */
+.market-img.no-photo{aspect-ratio:auto;height:112px;display:grid;place-items:center}
+/* خريطة أقصر على الموبايل */
+@media(max-width:560px){#charityMap,.mapbox-real{height:200px}}
+
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
-  <div class="brand"><div class="logo">🌱</div><span class="en brandname">GREEN HARVEST</span></div>
+  <div class="brand"><div class="logo"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/></svg></span></div><span class="en brandname">GREEN HARVEST</span></div>
   <nav class="navlinks">
     <a href="#features" data-ar="المميزات" data-en="Features">المميزات</a>
     <a href="#doctor" data-ar="طبيب النبات" data-en="Plant Doctor">طبيب النبات</a>
@@ -361,8 +376,8 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
   <div class="navtools">
     <span class="verify-chip" id="verifyChip" data-ar="أكّد رقمك" data-en="Verify phone">أكّد رقمك</span>
     <button class="langbtn" id="langBtn">EN</button>
-    <button class="iconbtn" id="voiceCmdBtn" aria-label="تحكم صوتي" title="تحكم صوتي">🎧</button>
-    <button class="iconbtn" id="themeBtn" aria-label="theme" title="الوضع الليلي">◐</button>
+    <button class="iconbtn" id="voiceCmdBtn" aria-label="تحكم صوتي" title="تحكم صوتي"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span></button>
+    <button class="iconbtn" id="themeBtn" aria-label="theme" title="الوضع الليلي"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg></span></button>
     <button class="primary authbtn" id="authBtn" data-ar="دخول / حساب جديد" data-en="Login / Sign up">دخول / حساب جديد</button>
   </div>
 </div></header>
@@ -370,7 +385,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
 <main>
 <section class="hero"><div class="wrap hero-grid">
   <div>
-    <span class="eyebrow" data-ar="🌿 منصة الفلاح المصري" data-en="🌿 Built for Egyptian farmers">🌿 منصة الفلاح المصري</span>
+    <span class="eyebrow" data-ar="منصة الفلاح المصري" data-en="Built for Egyptian farmers">منصة الفلاح المصري</span>
     <h1 data-ar="حصاد أخضر: من ورقة النبات لحد بيع المحصول" data-en="Green Harvest: from a leaf to a sold harvest">حصاد أخضر: من ورقة النبات لحد بيع المحصول</h1>
     <p data-ar="اسأل عن نباتك بالصوت أو الصورة، اعرض محصولك، ووصّل فائضك لجمعية. كل ده من الموبايل." data-en="Ask about your plant by voice or photo, list your harvest, and send your surplus to a charity. All from your phone.">اسأل عن نباتك بالصوت أو الصورة، اعرض محصولك، ووصّل فائضك لجمعية. كل ده من الموبايل.</p>
     <div class="modal-actions">
@@ -411,7 +426,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
   </div>
   <div class="split">
     <div class="panel">
-      <h3 data-ar="📷 افحص صورة النبات" data-en="📷 Scan a plant photo">📷 افحص صورة النبات</h3>
+      <h3 class="h3icon"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span data-ar="افحص صورة النبات" data-en="Scan a plant photo">افحص صورة النبات</span></h3>
       <p data-ar="اختار صورة واضحة للورقة أو الساق أو الثمرة." data-en="Choose a clear photo of the leaf, stem or fruit.">اختار صورة واضحة للورقة أو الساق أو الثمرة.</p>
       <label class="upload">
         <input type="file" id="plantImage" accept="image/*">
@@ -426,7 +441,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
       <div class="result" id="diagnosis" aria-live="polite"></div>
     </div>
     <div class="panel">
-      <h3 data-ar="💬 اتكلم مع المساعد" data-en="💬 Talk to the assistant">💬 اتكلم مع المساعد</h3>
+      <h3 class="h3icon"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span data-ar="اتكلم مع المساعد" data-en="Talk to the assistant">اتكلم مع المساعد</span></h3>
       <p data-ar="اكتب سؤالك أو اضغط الميكروفون واتكلم." data-en="Type your question or tap the microphone.">اكتب سؤالك أو اضغط الميكروفون واتكلم.</p>
       <div class="chatlog" id="chatlog">
         <div class="bubble bot" data-ar="أهلاً بيك! احكيلي عن المحصول أو المشكلة اللي ملاحظها." data-en="Welcome! Tell me about your crop or what you noticed.">أهلاً بيك! احكيلي عن المحصول أو المشكلة اللي ملاحظها.</div>
@@ -434,10 +449,10 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
       <div class="chatcontrols">
         <input id="chatInput" placeholder="اكتب سؤالك هنا..." aria-label="message">
         <button class="smallbtn" id="sendChat" data-ar="إرسال" data-en="Send">إرسال</button>
-        <button class="smallbtn" id="micBtn" title="voice">🎙️</button>
+        <button class="smallbtn" id="micBtn" title="voice"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span></button>
         <button class="smallbtn" id="stopSpeakBtn" title="stop">⏹</button>
       </div>
-      <div class="hint" style="margin-top:9px" data-ar="اضغط 🔊 بجانب أي رد لسماعه. الإدخال الصوتي محتاج Chrome." data-en="Tap 🔊 beside a reply to hear it. Voice input needs Chrome.">اضغط 🔊 بجانب أي رد لسماعه. الإدخال الصوتي محتاج Chrome.</div>
+      <div class="hint" style="margin-top:9px" data-ar="اضغط زر السماع بجانب أي رد. الإدخال الصوتي محتاج Chrome." data-en="Tap the listen button beside a reply. Voice input needs Chrome.">اضغط زر السماع بجانب أي رد. الإدخال الصوتي محتاج Chrome.</div>
     </div>
   </div>
 </div></section>
@@ -479,7 +494,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
     <div class="panel">
       <h3 data-ar="📍 الجمعيات ونقاط الاستلام" data-en="📍 Charities & collection points">📍 الجمعيات ونقاط الاستلام</h3>
       <div class="mapbox-real"><div id="charityMap"></div></div>
-      <button class="smallbtn" id="locateBtn" style="margin-top:12px" data-ar="📍 اعرف موقعي و أقرب جمعية" data-en="📍 Find my location">📍 اعرف موقعي و أقرب جمعية</button>
+      <button class="smallbtn" id="locateBtn" style="margin-top:12px" data-ar="اعرف موقعي و أقرب جمعية" data-en="Find my location"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>اعرف موقعي و أقرب جمعية</button>
       <div class="weather-strip" id="weatherStrip"></div>
       <figure class="band reveal-img"><img src="assets/img/field.jpg" alt="حقل بطاطس، صورة أرشيفية" loading="lazy" width="1200" height="469"><figcaption class="ledgerline">ARCHIVE FIELD c.1945 · PUBLIC DOMAIN / UNSPLASH</figcaption></figure>
       <div class="charity-list" id="charityList"></div>
@@ -510,12 +525,12 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
     <p data-ar="أكاديمية الفلاح هتقدم دروس قصيرة عن المحاصيل والري ومكافحة الآفات، بصوت واضح ورسوم توضيحية." data-en="Farmer Academy will offer short lessons on crops, irrigation and pest management.">أكاديمية الفلاح هتقدم دروس قصيرة عن المحاصيل والري ومكافحة الآفات، بصوت واضح ورسوم توضيحية.</p>
     <button class="primary" onclick="alert('قريباً')" data-ar="قريباً" data-en="Coming soon">قريباً</button>
   </div>
-  <div style="font-size:100px">🌾</div>
+  <div class="academy-art"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8"/><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5zM12 8c0-3-2-5-5-5 0 3 2 5 5 5zM12 14c0-3 2-5 5-5 0 3-2 5-5 5zM12 14c0-3-2-5-5-5 0 3 2 5 5 5z"/></svg></span></div>
 </div></div></section>
 </main>
 
 <footer class="footer"><div class="wrap footer-grid">
-  <div><div class="brand"><div class="logo">🌱</div><span class="en brandname">GREEN HARVEST</span></div>
+  <div><div class="brand"><div class="logo"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/></svg></span></div><span class="en brandname">GREEN HARVEST</span></div>
   <p data-ar="نزرع بذكاء، ونحصد مستقبلاً أفضل." data-en="Grow smarter. Harvest a better future.">نزرع بذكاء، ونحصد مستقبلاً أفضل.</p></div>
   <div><b data-ar="منصة في خدمة الفلاح" data-en="Built for farmers">منصة في خدمة الفلاح</b><p>AI · Voice · Market · Community</p></div>
   <div><p>© 2026 Green Harvest</p></div>
@@ -530,7 +545,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
 <div class="modal" id="authModal"><div class="modalbox">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 id="authTitle">تسجيل الدخول</h2>
-    <button class="iconbtn" data-close="authModal">✕</button>
+    <button class="iconbtn" data-close="authModal">×</button>
   </div>
   <div id="auth-login">
     <label data-ar="رقم الموبايل" data-en="Phone">رقم الموبايل</label>
@@ -582,7 +597,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
 <div class="modal" id="accountModal"><div class="modalbox">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 data-ar="حسابي" data-en="My account">حسابي</h2>
-    <button class="iconbtn" data-close="accountModal">✕</button>
+    <button class="iconbtn" data-close="accountModal">×</button>
   </div>
   <p><b id="accName"></b></p>
   <p class="small muted"><span data-ar="الموبايل:" data-en="Phone:">الموبايل:</span> <span id="accPhone"></span></p>
@@ -602,7 +617,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
 <div class="modal" id="listingModal"><div class="modalbox">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 data-ar="أضف محصولك" data-en="List your harvest">أضف محصولك</h2>
-    <button class="iconbtn" data-close="listingModal">✕</button>
+    <button class="iconbtn" data-close="listingModal">×</button>
   </div>
   <label data-ar="المحصول" data-en="Crop">المحصول</label><input id="lCrop" placeholder="مثلاً: طماطم">
   <label data-ar="الكمية (كيلو)" data-en="Quantity (kg)">الكمية (كيلو)</label><input id="lQty" type="number" min="1" step="0.5">
@@ -625,7 +640,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
 <div class="modal" id="orderModal"><div class="modalbox">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 id="orderTitle"></h2>
-    <button class="iconbtn" data-close="orderModal">✕</button>
+    <button class="iconbtn" data-close="orderModal">×</button>
   </div>
   <input type="hidden" id="orderListingId">
   <p class="small muted" id="orderMax"></p>
@@ -640,7 +655,7 @@ body{background:var(--grad-page) fixed;background-color:var(--bg)}
 <div class="modal" id="ordersModal"><div class="modalbox">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 data-ar="طلباتي" data-en="My orders">طلباتي</h2>
-    <button class="iconbtn" data-close="ordersModal">✕</button>
+    <button class="iconbtn" data-close="ordersModal">×</button>
   </div>
   <div class="tabs">
     <button class="on" onclick="this.classList.add('on');this.nextElementSibling.classList.remove('on');document.getElementById('ordersIn').style.display='block';document.getElementById('ordersOut').style.display='none'" data-ar="طلبات جاية" data-en="Incoming">طلبات جاية</button>
