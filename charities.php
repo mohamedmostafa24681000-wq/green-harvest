@@ -12,6 +12,7 @@ his_page_hero('HARVEST WITH HEART', 'الجمعيات و نقاط الاستلا
    <div class="actions" style="margin-top:12px"><button class="smallbtn" id="locateBtn"><?= his_icon('pin', 16) ?> اعرف موقعي و أقرب جمعية</button></div>
    <div id="weatherBox" class="notice" style="display:none;margin-top:12px"></div>
    <div class="notice" style="margin-top:12px" data-ar="الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية." data-en="Real charities are published only after verification and confirmation that they accept produce. Rows marked demo are not real organisations.">الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية.</div>
+   <figure class="band"><img src="assets/img/field.jpg" alt="حقل أرشيفي" loading="lazy" width="1200" height="800"><figcaption>ARCHIVE FIELD c.1945 · PUBLIC DOMAIN / UNSPLASH</figcaption></figure>
    <div class="charity-list" id="charityList" style="margin-top:14px;grid-template-columns:1fr"></div>
   </div>
   <?php if ($farmer): ?>

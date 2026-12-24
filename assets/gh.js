@@ -256,6 +256,20 @@
     if (/فراول|straw/.test(c)) { return 'berry'; }
     return 'leaf';
   }
+  var CROP_PHOTO = {
+    tomato: { src: 'assets/img/tomatoes.jpg', credit: 'PHOTO · SERJAN MIDILI / UNSPLASH' },
+    potato: { src: 'assets/img/hero-potatoes.jpg', credit: 'PHOTO · JESHOOTS / UNSPLASH' },
+    cucumber: { src: 'assets/img/cucumber.jpg', credit: 'PHOTO · UNSPLASH' },
+    onion: { src: 'assets/img/onion.jpg', credit: 'PHOTO · UNSPLASH' },
+    pepper: { src: 'assets/img/peppers.jpg', credit: 'PHOTO · WILFREDO RODRÍGUEZ · CC0' },
+    greens: { src: 'assets/img/greens.jpg', credit: 'PHOTO · UNSPLASH' },
+    citrus: null,
+    wheat: { src: 'assets/img/field.jpg', credit: 'PUBLIC DOMAIN / UNSPLASH' },
+    berry: null,
+    leaf: { src: 'assets/img/greens.jpg', credit: 'PHOTO · UNSPLASH' }
+  };
+  function cropPhoto(crop) { return CROP_PHOTO[cropKind(crop)] || null; }
+
   function cropIconSvg(crop, size) {
     var d = CROP_SVG[cropKind(crop)] || CROP_SVG.leaf;
     return '<svg viewBox="0 0 24 24" width="' + (size || 44) + '" height="' + (size || 44) + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -299,9 +313,23 @@
       var card = document.createElement('article');
       card.className = 'market-card reveal';
       var img = document.createElement('div');
-      img.className = 'market-img';
-      img.innerHTML = cropIconSvg(l.crop, 52);
-      img.style.color = 'var(--green)';
+      var photo = cropPhoto(l.crop);
+      if (photo) {
+        img.className = 'market-img photo';
+        var fig = document.createElement('figure');
+        fig.className = 'card-photo';
+        fig.style.margin = '0';
+        var im = document.createElement('img');
+        im.src = photo.src; im.alt = l.crop; im.loading = 'lazy'; im.width = 1200; im.height = 800;
+        var cap = document.createElement('figcaption');
+        cap.textContent = photo.credit;
+        fig.appendChild(im); fig.appendChild(cap);
+        img.appendChild(fig);
+      } else {
+        img.className = 'market-img';
+        img.innerHTML = cropIconSvg(l.crop, 52);
+        img.style.color = 'var(--green)';
+      }
       var body = document.createElement('div');
       body.className = 'market-body';
       var h = document.createElement('h3'); h.textContent = l.crop;
@@ -374,7 +402,7 @@
   /* ---------- الطلبات ---------- */
   var STATUS = { pending: 'منتظر', accepted: 'مقبول', rejected: 'مرفوض', completed: 'مكتمل', cancelled: 'ملغي' };
   function orderRow(o, box) {
-    var row = document.createElement('div'); row.className = 'list-row';
+    var row = document.createElement('div'); row.className = 'list-row reveal';
     var left = document.createElement('div');
     var b = document.createElement('b'); b.textContent = o.crop + ' · ' + money(o.quantity_kg) + ' كيلو';
     var m = document.createElement('div'); m.className = 'muted';
@@ -457,7 +485,7 @@
     var list = $('charityList'); if (!list) { return; }
     list.innerHTML = '';
     (state.charities || []).forEach(function (c) {
-      var card = document.createElement('div'); card.className = 'charity-card';
+      var card = document.createElement('div'); card.className = 'charity-card reveal';
       var ic = document.createElement('div'); ic.className = 'charity-icon'; ic.textContent = '🤲';
       var body = document.createElement('div');
       var b = document.createElement('b'); b.textContent = c.name;
@@ -469,6 +497,7 @@
       list.appendChild(card);
     });
     if (!(state.charities || []).length) { list.innerHTML = '<div class="empty">مفيش جمعيات منشورة لسه.</div>'; }
+    revealNow();
   }
 
   function initMap(items) {

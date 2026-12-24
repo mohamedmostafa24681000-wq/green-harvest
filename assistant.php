@@ -16,6 +16,7 @@ his_page_hero('YOUR DIGITAL FARM COMPANION', 'اسأل طبيب النبات', '
  <div class="panel reveal">
   <h3><?= his_icon('mic', 20) ?> اتكلم مع المساعد</h3>
   <p data-ar="اكتب سؤالك أو اضغط الميكروفون واتكلم." data-en="Type your question or tap the microphone to speak.">اكتب سؤالك أو اضغط الميكروفون واتكلم.</p>
+  <figure class="band"><img src="assets/img/cucumber.jpg" alt="خيار طازة" loading="lazy" width="1200" height="800"><figcaption>PHOTO · UNSPLASH</figcaption></figure>
   <div class="chatlog" id="chatlog"><div class="bubble bot">أهلاً بيك! أنا مساعد Green Harvest. اسألني عن محصولك، أو قول لي عايز تنشر محصول أو تشتري، و أنا أجهزلك الخطوة.</div></div>
   <div class="chatcontrols"><input id="chatInput" placeholder="اكتب سؤالك هنا..." aria-label="رسالتك"><button class="smallbtn" id="sendChat">إرسال</button><button class="smallbtn" id="micBtn" title="تحدث"><?= his_icon('mic', 16) ?></button></div>
   <div class="hint" style="margin-top:9px" data-ar="اضغط 🔊 بجانب أي رد لسماعه." data-en="Tap 🔊 beside any reply to hear it.">اضغط 🔊 بجانب أي رد لسماعه.</div>
