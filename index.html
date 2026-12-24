@@ -287,6 +287,15 @@ body.dark .stat b{color:var(--on-brand)}
 .bottomnav a.active span{color:var(--brand);font-weight:800}
 .bottomnav span{font-size:9.5px;line-height:1.2}
 
+
+/* رأس قسم مسطّر: مونو على الخط، العنوان تحته */
+.section-head.ruled{text-align:start;max-width:none;margin:0 0 20px;border-top:2px solid var(--ink);padding-top:11px}
+.section-head.ruled .ruleline{display:flex;justify-content:space-between;align-items:baseline;gap:11px;margin-bottom:6px}
+.section-head.ruled .kicker{color:var(--ink)}
+.section-head.ruled h2{margin:0 0 6px;font-size:17px;line-height:1.4}
+.section-head.ruled p{margin:0;max-width:640px}
+.section-head.ruled .count b{font-family:var(--f-mono);font-weight:600;font-size:11px;color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -330,8 +339,8 @@ body.dark .stat b{color:var(--on-brand)}
   </div></section>
 
 <section class="section" id="features"><div class="wrap">
-  <div class="section-head">
-    <div class="kicker">SYSTEM STATUS</div>
+  <div class="section-head ruled">
+    <div class="ruleline"><span class="kicker">SYSTEM STATUS</span><span class="ledgerline count" id="statusCount">4 خدمات</span></div>
     <h2 data-ar="حالة الخدمات" data-en="Service status">حالة الخدمات</h2>
     <p data-ar="بنقولك بصراحة إيه اللي شغال و إيه اللي لسه محتاج مفتاح." data-en="We tell you plainly what works and what still needs a key.">بنقولك بصراحة إيه اللي شغال و إيه اللي لسه محتاج مفتاح.</p>
   </div>
@@ -344,8 +353,8 @@ body.dark .stat b{color:var(--on-brand)}
 </div></section>
 
 <section class="section" id="doctor" style="background:var(--surface2)"><div class="wrap">
-  <div class="section-head">
-    <div class="kicker">YOUR DIGITAL FARM COMPANION</div>
+  <div class="section-head ruled">
+    <div class="ruleline"><span class="kicker">YOUR DIGITAL FARM COMPANION</span><span class="ledgerline count">AI</span></div>
     <h2 data-ar="اسأل طبيب النبات" data-en="Ask the Plant Doctor">اسأل طبيب النبات</h2>
     <p data-ar="صوّر النبات أو اشرح اللي ملاحظه بصوتك. التحليل رأي مبدئي بالذكاء الاصطناعي، مش تشخيص زراعي." data-en="Photograph the plant or describe it by voice. The analysis is an AI first opinion, not a diagnosis.">صوّر النبات أو اشرح اللي ملاحظه بصوتك. التحليل رأي مبدئي بالذكاء الاصطناعي، مش تشخيص زراعي.</p>
   </div>
@@ -383,10 +392,10 @@ body.dark .stat b{color:var(--on-brand)}
 </div></section>
 
 <section class="section" id="market"><div class="wrap">
-  <div class="section-head">
-    <div class="kicker">FARM TO MARKET</div>
+  <div class="section-head ruled">
+    <div class="ruleline"><span class="kicker">FARM TO MARKET</span><span class="ledgerline count"><span data-ar="معروض" data-en="live">معروض</span> <b id="marketCount">0</b></span></div>
     <h2 data-ar="سوق حصاد أخضر" data-en="Green Harvest Market">سوق حصاد أخضر</h2>
-    <p><span data-ar="محاصيل معروضة:" data-en="Listings:">محاصيل معروضة:</span> <b id="marketCount">0</b></p>
+    <p data-ar="محاصيل معروضة من مزارعين قريبين منك." data-en="Crops listed by farmers near you.">محاصيل معروضة من مزارعين قريبين منك.</p>
   </div>
   <div class="filters">
     <input id="fCrop" placeholder="المحصول" data-ar="المحصول" data-en="Crop" data-attr="placeholder">
@@ -410,8 +419,8 @@ body.dark .stat b{color:var(--on-brand)}
 </div></section>
 
 <section class="section" id="charity" style="background:var(--surface2)"><div class="wrap">
-  <div class="section-head">
-    <div class="kicker">HARVEST WITH HEART</div>
+  <div class="section-head ruled">
+    <div class="ruleline"><span class="kicker">HARVEST WITH HEART</span><span class="ledgerline count" id="charityCount">—</span></div>
     <h2 data-ar="فائض محصولك ممكن يفرق" data-en="Your surplus can make a difference">فائض محصولك ممكن يفرق</h2>
     <p data-ar="اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع." data-en="Connect surplus produce with charities and community food initiatives.">اربط المحاصيل الزائدة بالجمعيات ومبادرات إطعام المجتمع.</p>
   </div>
