@@ -183,6 +183,18 @@ input,select,textarea,.panel input:not([type=file]),.panel select,.panel textare
 .priceboard .pbrow .amt{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
 .priceboard .pbfoot{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
 
+/* صور حقيقية */
+.hero-photo{margin:0;border:1.5px solid var(--ink);border-radius:var(--r-card);overflow:hidden;background:var(--surface-2)}
+.hero-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.hero-photo figcaption{padding:4px 6px;border-top:1px solid var(--line)}
+body.dark .hero-photo img,body.dark .band img,body.dark .market-img img{filter:brightness(.86) contrast(1.02)}
+.band{margin:0 0 11px;border:1.5px solid var(--ink);border-radius:var(--r-card);overflow:hidden;background:var(--surface-2)}
+.band img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.band figcaption{padding:4px 6px;border-top:1px solid var(--line)}
+.market-img{height:auto;aspect-ratio:4/3;font-size:0}
+.market-img img{width:100%;height:100%;object-fit:cover}
+.credit{font-family:var(--f-mono);font-size:8.5px;letter-spacing:.6px;color:var(--muted);padding:4px 11px 0}
+
 /* ظهور تدريجي مع السكرول */
 @media (prefers-reduced-motion: no-preference){
   .reveal{opacity:0;transform:translateY(16px);transition:opacity 480ms cubic-bezier(.22,.61,.36,1),transform 480ms cubic-bezier(.22,.61,.36,1)}
@@ -226,7 +238,12 @@ input,select,textarea,.panel input:not([type=file]),.panel select,.panel textare
       <a class="outline" href="#market" data-ar="السوق" data-en="Market">السوق</a>
     </div>
   </div>
-  <div class="hero-art"><div class="orb"><span>🌱</span></div></div>
+  <div class="hero-art reveal-img">
+    <figure class="hero-photo">
+      <img src="assets/img/hero-potatoes.jpg" alt="إيدين ماسكة بطاطس طازة" width="1200" height="800">
+      <figcaption class="ledgerline">PHOTO · JESHOOTS / UNSPLASH</figcaption>
+    </figure>
+  </div>
 </div></section>
 
 <section class="section" id="features"><div class="wrap">
@@ -321,6 +338,7 @@ input,select,textarea,.panel input:not([type=file]),.panel select,.panel textare
       <div class="mapbox-real"><div id="charityMap"></div></div>
       <button class="smallbtn" id="locateBtn" style="margin-top:12px" data-ar="📍 اعرف موقعي و أقرب جمعية" data-en="📍 Find my location">📍 اعرف موقعي و أقرب جمعية</button>
       <div class="weather-strip" id="weatherStrip"></div>
+      <figure class="band reveal-img"><img src="assets/img/field.jpg" alt="حقل بطاطس، صورة أرشيفية" loading="lazy" width="1200" height="469"><figcaption class="ledgerline">ARCHIVE FIELD c.1945 · PUBLIC DOMAIN / UNSPLASH</figcaption></figure>
       <div class="charity-list" id="charityList"></div>
       <div class="notice" style="margin-top:14px" data-ar="الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية." data-en="Real charities are published only after their data is verified and they confirm they accept produce. Rows marked demo are not real organisations.">الجمعيات الحقيقية تُنشر بعد التحقق من بياناتها و تأكيد قبولها للمحاصيل. الصفوف المكتوب عليها «بيانات تجريبية» مش جهات حقيقية.</div>
     </div>

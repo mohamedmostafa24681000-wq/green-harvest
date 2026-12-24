@@ -868,8 +868,17 @@
     }
     state.listings.forEach(function (l) {
       var card = el('article', 'market-card');
-      var img = el('div', 'market-img', cropEmoji(l.crop));
+      var img = el('div', 'market-img');
+      var photo = cropPhoto(l.crop);
+      if (photo) {
+        var ph = document.createElement('img');
+        ph.src = photo.src;
+        ph.alt = l.crop;
+        ph.loading = 'lazy';
+        img.appendChild(ph);
+      }
       card.appendChild(img);
+      if (photo && photo.credit) card.appendChild(el('div', 'credit', photo.credit));
       var body = el('div', 'market-body');
       body.appendChild(el('h3', '', l.crop));
       var meta = el('p', 'muted');
@@ -898,6 +907,14 @@
       card.appendChild(body);
       grid.appendChild(card);
     });
+  }
+
+  /* صور المحاصيل: صور حقيقية بدل الإيموجي، مع حقوق كل صورة */
+  function cropPhoto(crop) {
+    var c = (crop || '').toLowerCase();
+    if (/طماطم|tomato/.test(c)) return { src: 'assets/img/tomatoes.jpg', credit: 'PHOTO · SERJAN MIDILI / UNSPLASH' };
+    if (/بصل|onion/.test(c)) return { src: 'assets/img/onions.jpg', credit: 'PHOTO · GAURAV DHWAJ KHADKA · CC BY-SA 4.0' };
+    return null;
   }
 
   function cropEmoji(crop) {
