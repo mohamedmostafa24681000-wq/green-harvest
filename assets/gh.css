@@ -106,7 +106,7 @@ h1,h2,h3,.hero h1,.section h2{overflow-wrap:anywhere}
 
 /* شريط علوي و سفلي مع مراعاة الشق (notch) */
 .topbar{padding-top:env(safe-area-inset-top)}
-.bottomnav{padding:8px 6px calc(12px + env(safe-area-inset-bottom))}
+.bottomnav{padding:8px 6px calc(18px + env(safe-area-inset-bottom))}
 .bottomnav a{min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 6px 2px;border-radius:12px;line-height:1.15}
 .bottomnav a span{font-size:10.5px;line-height:1.1}
 .footer{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -133,4 +133,4 @@ main{padding-bottom:8px}
 #charityMap .leaflet-container{max-width:100%}
 
 .bottomnav svg{width:20px;height:20px;flex:none}
-.footer{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
