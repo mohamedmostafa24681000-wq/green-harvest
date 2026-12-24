@@ -1,14 +1,40 @@
 <?php
-require_once __DIR__ . '/app/page.php';
-$u = gh_page_user();
-gh_page_start('حسابي', 'account.php');
+require_once __DIR__ . '/app/his.php';
+$u = his_user();
+his_start('حسابي', 'account.php');
 if (!$u) {
-    gh_refusal('buyer');
+    his_page_hero('ACCOUNT', 'حسابي', 'محتاج تسجّل دخولك الأول.');
+    his_refusal('buyer');
 } else {
-    echo '<section class="section"><div class="wrap"><div class="section-head ruled">'
-       . '<div class="ruleline"><span class="kicker">ACCOUNT</span><span class="ledgerline">' . htmlspecialchars($u['role']) . '</span></div>'
-       . '<h2>حسابي</h2><p>بياناتك و تأكيد الرقم و نوع الحساب.</p></div>'
-       . '<div class="panel" style="max-width:560px">' . gh_inline_modal('', 'accountModal') . '</div>'
-       . '</div></section>';
+    his_page_hero('ACCOUNT', 'حسابي', 'بياناتك، تأكيد الرقم، و نوع الحساب.');
+    ?>
+<section class="section"><div class="wrap"><div class="split">
+ <div class="panel reveal">
+  <h3>👤 بياناتي</h3>
+  <div class="list-row"><div><b id="accName">—</b><div class="muted" id="accPhone">—</div></div><span class="pill" id="accRole">—</span></div>
+  <div class="list-row"><div><b data-ar="حالة الرقم" data-en="Phone status">حالة الرقم</b><div class="muted" id="accVerified">—</div></div><button class="btn-sm" id="accVerifyBtn">أكّد رقمك</button></div>
+  <div id="otpBox" style="display:none;margin-top:12px">
+   <label data-ar="كود التحقق" data-en="Verification code">كود التحقق</label><input id="otpCode" inputmode="numeric" placeholder="6 أرقام">
+   <div class="actions"><button class="btn-sm" id="otpVerifyBtn">تأكيد</button><button class="btn-sm ghost" id="otpSendBtn">ابعت الكود</button></div>
+   <div class="hint" id="otpHint"></div>
+  </div>
+  <div class="actions" style="margin-top:14px"><button class="outline" id="logoutBtn">خروج</button></div>
+ </div>
+ <div class="panel reveal">
+  <h3>⚙️ إعدادات الحساب</h3>
+  <?php if ($u['role'] === 'buyer'): ?>
+  <p data-ar="حسابك مشتري: تشتري من السوق و تتابع طلباتك. لو انت مزارع، حوّله." data-en="Your account is a buyer: you can buy from the market and track orders. If you farm, switch it.">حسابك مشتري: تشتري من السوق و تتابع طلباتك. لو انت مزارع، حوّله.</p>
+  <button class="primary" id="roleUpgradeBtn" style="width:100%">حوّل حسابي لمزارع</button>
+  <?php elseif (his_is_farmer()): ?>
+  <p data-ar="حسابك مزارع: تنشر محاصيلك، تستقبل الطلبات، و تعرض فائضك للتبرع." data-en="Your account is a farmer: you publish crops, receive orders, and offer surplus.">حسابك مزارع: تنشر محاصيلك، تستقبل الطلبات، و تعرض فائضك للتبرع.</p>
+  <div class="actions"><a class="btn-sm" href="publish.php" style="text-decoration:none;display:inline-block">انشر محصول</a><a class="btn-sm ghost" href="orders.php" style="text-decoration:none;display:inline-block">الطلبات</a></div>
+  <?php else: ?>
+  <p data-ar="حسابك جمعية: تستقبل عروض الفائض من المزارعين." data-en="Your account is a charity: you receive surplus offers from farmers.">حسابك جمعية: تستقبل عروض الفائض من المزارعين.</p>
+  <a class="btn-sm" href="charities.php" style="text-decoration:none;display:inline-block">عروض الفائض</a>
+  <?php endif; ?>
+  <div class="list-row" style="margin-top:16px"><div><b data-ar="الوضع الليلي" data-en="Dark mode">الوضع الليلي</b><div class="muted">☾ / ☀</div></div><button class="btn-sm ghost" id="themeBtn2">تبديل</button></div>
+ </div>
+</div></div></section>
+    <?php
 }
-gh_page_end('account.php', 'accountModal');
+his_end('account.php');

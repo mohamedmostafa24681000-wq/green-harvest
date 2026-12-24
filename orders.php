@@ -1,21 +1,23 @@
 <?php
-require_once __DIR__ . '/app/page.php';
-gh_page_start('الطلبات', 'orders.php');
-$role = gh_page_role();
+require_once __DIR__ . '/app/his.php';
+$role = his_role();
+$farmer = his_is_farmer();
+his_start('الطلبات', 'orders.php');
 if ($role === 'guest') {
-    gh_refusal('buyer');
+    his_page_hero('ORDERS', 'الطلبات', 'متابعة الطلبات محتاجة حساب.');
+    his_refusal('buyer');
 } elseif ($role === 'charity') {
-    gh_refusal('charity');
+    his_page_hero('ORDERS', 'الطلبات', 'حساب الجمعية مش بيعمل طلبات في السوق.');
+    his_refusal('charity');
 } else {
-    $farmer = gh_is_farmer();
-    echo '<section class="section"><div class="wrap"><div class="section-head ruled">'
-       . '<div class="ruleline"><span class="kicker">ORDERS</span><span class="ledgerline">' . ($farmer ? 'FARMER' : 'BUYER') . '</span></div>'
-       . '<h2>' . ($farmer ? 'الطلبات الجاية عليك و طلباتك' : 'طلباتي') . '</h2>'
-       . '<p>' . ($farmer ? 'اقبل أو ارفض الطلبات الجاية، و تابع طلباتك انت كمان.' : 'تابع حالة كل طلب عملته من السوق.') . '</p></div>'
-       . '<div class="panel">' . gh_inline_modal('', 'ordersModal') . '</div>'
-       . '</div></section>';
-    if (!$farmer) {
-        echo '<style>#ordersTabs,#ordersIn{display:none!important}</style>';
-    }
+    his_page_hero('ORDERS', $farmer ? 'الطلبات الجاية و طلباتك' : 'طلباتي', $farmer ? 'اقبل أو ارفض الطلبات الجاية عليك، و تابع طلباتك انت كمان.' : 'تابع حالة كل طلب عملته من السوق.');
+    ?>
+<section class="section"><div class="wrap">
+ <?php if ($farmer): ?>
+ <div class="panel reveal" style="margin-bottom:18px"><h3>📥 الطلبات الجاية عليك</h3><div id="ordersIn" class="orders-list"></div></div>
+ <?php endif; ?>
+ <div class="panel reveal"><h3><?= $farmer ? '🧾 طلباتي أنا' : '🧾 طلباتي' ?></h3><div id="ordersOut" class="orders-list"></div></div>
+</div></section>
+    <?php
 }
-gh_page_end('orders.php', 'ordersModal');
+his_end('orders.php');

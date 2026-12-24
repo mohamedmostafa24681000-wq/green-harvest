@@ -1,55 +1,26 @@
 <?php
-require_once __DIR__ . '/app/page.php';
-$u = gh_page_user();
-$role = gh_page_role();
-gh_page_start('الرئيسية', 'index.php');
-echo file_get_contents(__DIR__ . '/partials/hero.html');
+require_once __DIR__ . '/app/his.php';
+$role = his_role();
+his_start('الرئيسية', 'index.php');
 ?>
-<section class="section"><div class="wrap">
-  <div class="section-head ruled">
-    <div class="ruleline"><span class="kicker">WHAT YOU CAN DO HERE</span><span class="ledgerline">GUIDE</span></div>
-    <h2>الموقع بيشتغل إزاي</h2>
-    <p>كل حاجة ليها صفحتها. دوس على اللي انت عايزه و انتقل على طول.</p>
-  </div>
-  <div class="guide-grid">
-    <a class="guide-card" href="market.php">
-      <span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5z"/><path d="M8 9c0-4 8-4 8 0"/></svg></span>
-      <b>السوق</b>
-      <p>شوف المحاصيل المعروضة بالأسعار و المناطق، فلتر بالمحصول أو المحافظة، و اطلب اللي محتاجه.</p>
-      <span class="guide-go">افتح السوق ←</span>
-    </a>
-    <a class="guide-card" href="publish.php">
-      <span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 21 3 17 3 12 3 7 8 3 21 3c0 13-4 18-9 18z"/><path d="M12 21c0-6 3-10 7-13"/></svg></span>
-      <b>انشر محصولك</b>
-      <p>للمزارعين: اكتب المحصول و الكمية و السعر، و المحصول يظهر في السوق فوراً.</p>
-      <span class="guide-go">انشر محصول ←</span>
-    </a>
-    <a class="guide-card" href="orders.php">
-      <span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
-      <b>الطلبات</b>
-      <p>المشتري يتابع طلباته، و المزارع يشوف الطلبات الجاية عليه و يقبلها أو يرفضها.</p>
-      <span class="guide-go">افتح الطلبات ←</span>
-    </a>
-    <a class="guide-card" href="charities.php">
-      <span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C4 14 3 9 6.5 6.5 9 4.5 12 6 12 8c0-2 3-3.5 5.5-1.5C21 9 20 14 12 20z"/></svg></span>
-      <b>الجمعيات و نقاط الاستلام</b>
-      <p>خريطة بالجمعيات القريبة منك، و الفلاح يقدر يعرض فائض محصوله للتبرع.</p>
-      <span class="guide-go">افتح الجمعيات ←</span>
-    </a>
-    <a class="guide-card" href="assistant.php">
-      <span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span>
-      <b>المساعد و فحص الصورة</b>
-      <p>اسأل عن محصولك أو صوّر الورقة و خلي المساعد يقولك المشكلة و العلاج.</p>
-      <span class="guide-go">افتح المساعد ←</span>
-    </a>
-    <a class="guide-card" href="account.php">
-      <span class="licon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
-      <b>حسابي</b>
-      <p>بياناتك، تأكيد الرقم، تبديل نوع الحساب، و الوضع الليلي.</p>
-      <span class="guide-go">افتح حسابي ←</span>
-    </a>
-  </div>
+<section class="hero"><div class="wrap hero-grid">
+ <div><div class="eyebrow">✦ <span data-ar="التكنولوجيا في خدمة كل فلاح" data-en="Technology for every farmer">التكنولوجيا في خدمة كل فلاح</span></div>
+ <h1 data-ar="أرضك تستاهل<br><span>حصاد أفضل.</span>" data-en="Your land deserves<br><span>a better harvest.</span>">أرضك تستاهل<br><span>حصاد أفضل.</span></h1>
+ <p data-ar="مساعدك الزراعي الذكي؛ صوّر النبات، اتكلم معانا، اسمع النصيحة، بيع محصولك أو ساعد غيرك. كل ده في مكان واحد وبطريقة سهلة." data-en="Your smart farming companion. Scan a plant, talk naturally, listen to advice, sell your harvest or help others — all in one accessible place.">مساعدك الزراعي الذكي؛ صوّر النبات، اتكلم معانا، اسمع النصيحة، بيع محصولك أو ساعد غيرك. كل ده في مكان واحد وبطريقة سهلة.</p>
+ <div class="hero-actions"><a href="assistant.php" style="text-decoration:none"><button class="primary" data-ar="ابدأ بفحص نباتك ←" data-en="Check your plant →">ابدأ بفحص نباتك ←</button></a><a href="market.php" style="text-decoration:none"><button class="outline" data-ar="اتفرج على السوق" data-en="Browse the market">اتفرج على السوق</button></a></div></div>
+ <div class="hero-art"><div class="orb"><span>🌿</span></div><div class="floatcard fc1">🌤️ <b data-ar="زراعة أذكى" data-en="Smarter farming">زراعة أذكى</b><small data-ar="معلومات أوضح وقرارات أفضل" data-en="Clearer insights, better decisions">معلومات أوضح وقرارات أفضل</small></div><div class="floatcard fc2">🎙️ <b data-ar="اتكلم واسمع" data-en="Speak & listen">اتكلم واسمع</b><small data-ar="مصمم عشان يكون سهل للجميع" data-en="Designed for everyone">مصمم عشان يكون سهل للجميع</small></div></div>
 </div></section>
-<?php
-echo file_get_contents(__DIR__ . '/partials/academy.html');
-gh_page_end('index.php');
+<div class="wrap stats"><div class="stat"><b>🛒</b><div><strong data-ar="محاصيل معروضة" data-en="Listed crops">محاصيل معروضة</strong><br><span id="statListings">—</span></div></div><div class="stat"><b>🤝</b><div><strong data-ar="جمعيات مسجلة" data-en="Charities">جمعيات مسجلة</strong><br><span id="statCharities">—</span></div></div><div class="stat"><b>📷</b><div><strong data-ar="صورة بدل الحيرة" data-en="A photo can help">صورة بدل الحيرة</strong><br><span data-ar="ابدأ بصورة للمحصول" data-en="Start with a crop photo">ابدأ بصورة للمحصول</span></div></div></div>
+
+<section class="section" id="features"><div class="wrap"><div class="section-head"><div class="kicker">GREEN HARVEST ECOSYSTEM</div><h2 data-ar="كل احتياجات مزرعتك في مكان واحد" data-en="Everything your farm needs, in one place">كل احتياجات مزرعتك في مكان واحد</h2><p data-ar="كل حاجة ليها صفحتها: من فحص ورقة نبات لحد بيع المحصول أو التبرع بالفائض." data-en="Every feature has its own page, from a leaf check to selling crops or donating surplus.">كل حاجة ليها صفحتها: من فحص ورقة نبات لحد بيع المحصول أو التبرع بالفائض.</p></div>
+<div class="grid">
+ <a class="guide-card reveal" href="assistant.php"><div class="feature-icon">🩺</div><b data-ar="طبيب النبات الذكي" data-en="AI Plant Doctor">طبيب النبات الذكي</b><p data-ar="ارفع صورة للنبات، و اسأل المساعد بالكتابة أو بالصوت، و اسمع الرد." data-en="Upload a plant photo, ask the assistant by typing or voice, and listen to the reply.">ارفع صورة للنبات، و اسأل المساعد بالكتابة أو بالصوت، و اسمع الرد.</p><span class="guide-go" data-ar="افتح الصفحة ←" data-en="Open page →">افتح الصفحة ←</span></a>
+ <a class="guide-card reveal" href="market.php"><div class="feature-icon">🛒</div><b data-ar="السوق" data-en="Market">السوق</b><p data-ar="شوف المحاصيل المعروضة بالأسعار و المناطق، فلتر بالمحصول أو المحافظة، و اطلب اللي محتاجه." data-en="See listed crops with prices and areas, filter by crop or governorate, and place an order.">شوف المحاصيل المعروضة بالأسعار و المناطق، فلتر بالمحصول أو المحافظة، و اطلب اللي محتاجه.</p><span class="guide-go" data-ar="افتح السوق ←" data-en="Open market →">افتح السوق ←</span></a>
+ <a class="guide-card reveal" href="publish.php"><div class="feature-icon">🌾</div><b data-ar="انشر محصولك" data-en="Publish a crop">انشر محصولك</b><p data-ar="للمزارعين: اكتب المحصول و الكمية و السعر، و المحصول يظهر في السوق على طول." data-en="For farmers: enter the crop, quantity and price, and it appears in the market right away.">للمزارعين: اكتب المحصول و الكمية و السعر، و المحصول يظهر في السوق على طول.</p><span class="guide-go" data-ar="افتح الصفحة ←" data-en="Open page →">افتح الصفحة ←</span></a>
+ <a class="guide-card reveal" href="orders.php"><div class="feature-icon">📋</div><b data-ar="الطلبات" data-en="Orders">الطلبات</b><p data-ar="المشتري يتابع طلباته، و المزارع يقبل أو يرفض الطلبات الجاية عليه." data-en="Buyers track their orders; farmers accept or reject incoming ones.">المشتري يتابع طلباته، و المزارع يقبل أو يرفض الطلبات الجاية عليه.</p><span class="guide-go" data-ar="افتح الطلبات ←" data-en="Open orders →">افتح الطلبات ←</span></a>
+ <a class="guide-card reveal" href="charities.php"><div class="feature-icon">🤲</div><b data-ar="الجمعيات و نقاط الاستلام" data-en="Charities & collection">الجمعيات و نقاط الاستلام</b><p data-ar="خريطة بالجمعيات، و الفلاح يقدر يعرض فائض محصوله للتبرع." data-en="A map of charities, and farmers can offer surplus produce for donation.">خريطة بالجمعيات، و الفلاح يقدر يعرض فائض محصوله للتبرع.</p><span class="guide-go" data-ar="افتح الجمعيات ←" data-en="Open charities →">افتح الجمعيات ←</span></a>
+ <a class="guide-card reveal" href="account.php"><div class="feature-icon">👤</div><b data-ar="حسابي" data-en="Account">حسابي</b><p data-ar="بياناتك، تأكيد الرقم، نوع الحساب، و الوضع الليلي." data-en="Your details, phone verification, account type, and dark mode.">بياناتك، تأكيد الرقم، نوع الحساب، و الوضع الليلي.</p><span class="guide-go" data-ar="افتح حسابي ←" data-en="Open account →">افتح حسابي ←</span></a>
+</div></div></section>
+
+<section class="section" style="background:var(--surface2)"><div class="wrap"><div class="academy"><div><div class="kicker" style="color:#c5e66b">GROW YOUR KNOWLEDGE</div><h2 data-ar="اتعلم بالصوت والصورة" data-en="Learn by listening and watching">اتعلم بالصوت والصورة</h2><p data-ar="أكاديمية الفلاح هتقدم دروس قصيرة وسهلة عن المحاصيل والري ومكافحة الآفات، بصوت واضح ورسوم توضيحية. ابدأ بمعلومة صغيرة كل يوم." data-en="Farmer Academy will offer short, simple lessons on crops, irrigation and pest management, with clear audio and visuals. Learn one useful thing every day.">أكاديمية الفلاح هتقدم دروس قصيرة وسهلة عن المحاصيل والري ومكافحة الآفات، بصوت واضح ورسوم توضيحية. ابدأ بمعلومة صغيرة كل يوم.</p><button class="primary" data-soon="1">قريباً — استكشف الدروس</button></div><div style="font-size:100px">🌾</div></div></div></section>
+<?php his_end('index.php');
