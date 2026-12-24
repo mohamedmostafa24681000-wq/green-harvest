@@ -139,7 +139,7 @@
   function applyTheme(dark) {
     document.body.classList.toggle('dark', !!dark);
     localStorage.setItem('gh_theme', dark ? 'dark' : 'light');
-    var b = $('themeBtn'); if (b) b.textContent = dark ? '☀' : '☾';
+    var b = $('themeBtn'); if (b) b.textContent = dark ? '◑' : '◐';
   }
 
   /* ---------- حساب المستخدم ---------- */
