@@ -869,7 +869,8 @@
     return parts.join('، ') + '.';
   }
 
-  /* ---------- متابعة المحصول ---------- */
+  /* ---------- متابعة المحصول (الواجهة مقفولة مؤقتاً) ---------- */
+  var FOLLOW_UI_ENABLED = false;
   function loadFollowing() {
     if (!state.user) { state.followed = []; return; }
     api('market/following').then(function (res) {
@@ -1101,7 +1102,8 @@
       var titleRow = el('div', 'card-title');
       titleRow.appendChild(icon(cropIconName(l.crop)));
       titleRow.appendChild(el('h3', '', l.crop));
-      if (state.user && !l.is_mine) titleRow.appendChild(followButton(l));
+      // زر المتابعة مخفي لحد ما يشتغل تماماً على الموقع الحقيقي (المسار و الجدول موجودين).
+      if (FOLLOW_UI_ENABLED && state.user && !l.is_mine) titleRow.appendChild(followButton(l));
       titleRow.appendChild(speakButton(marketSpeech(l)));
       body.appendChild(titleRow);
       var meta = el('p', 'muted');
