@@ -1116,7 +1116,12 @@
       if (!res.ok) return;
       state.charity = res.items;
       var cc = $('charityCount');
-      if (cc) cc.textContent = res.items.length + (state.lang === 'en' ? ' ORGS' : ' جهة');
+      if (cc) {
+        var allDemo = res.items.length > 0 && res.items.every(function (c) { return !!c.is_demo; });
+        cc.textContent = res.items.length + (allDemo
+          ? (state.lang === 'en' ? ' DEMO' : ' تجريبية')
+          : (state.lang === 'en' ? ' ORGS' : ' جهة'));
+      }
       renderCharities();
       initMap(res.items);
     });
