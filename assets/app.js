@@ -1,0 +1,904 @@
+/* Green Harvest - طبقة الواجهة. كل حاجة بتيجي من الـAPI، ومفيش بيانات مزيفة. */
+(function () {
+  'use strict';
+
+  var API = 'api/index.php';
+  var state = {
+    lang: localStorage.getItem('gh_lang') || 'ar',
+    user: null,
+    meta: null,
+    listings: [],
+    orders: { incoming: [], outgoing: [] },
+    charity: null,
+    chatSession: localStorage.getItem('gh_chat') || ''
+  };
+
+  var T = {
+    ar: {
+      login: 'دخول / حساب جديد', logout: 'خروج', myAccount: 'حسابي',
+      loading: 'جاري التحميل…', empty: 'مفيش نتائج هنا لسه.',
+      needLogin: 'لازم تسجّل دخولك الأول.',
+      needVerify: 'لازم تأكد رقم موبايلك الأول. اضغط "تأكيد الرقم".',
+      verifyNow: 'تأكيد الرقم', sendCode: 'ابعت كود التحقق',
+      codeSent: 'بعتنالك كود تحقق. اكتبه هنا.',
+      notConfigured: 'الخدمة دي مش متفعّلة على السيرفر لسه.',
+      marketEmpty: 'مفيش محاصيل معروضة دلوقتي. أول واحد يعرض محصوله!',
+      perKg: 'ج.م / كيلو', available: 'المتاح', kg: 'كيلو',
+      order: 'اطلب', close: 'إغلاق', cancel: 'إلغاء', send: 'إرسال',
+      save: 'حفظ', accept: 'اقبل', reject: 'ارفض', complete: 'تم الاستلام',
+      cancelOrder: 'إلغاء الطلب', addListing: 'أضف محصولك', orders: 'طلباتي',
+      nearest: 'أقرب الجمعيات', locate: 'حدد موقعي',
+      demoRow: 'بيانات تجريبية للاختبار', verified: 'متحققة',
+      weatherOk: 'الطقس ملائم', noAlerts: 'مفيش تنبيهات زراعية خلال 24 ساعة.',
+      speak: 'اسمع', stopSpeak: 'إيقاف الصوت', listening: 'بسمعك… اتكلم',
+      voiceUnsupported: 'الإدخال الصوتي مش مدعوم في المتصفح ده. جرّب Chrome.',
+      micDenied: 'محتاجين إذن الميكروفون. اسمح به من إعدادات المتصفح.',
+      offlineReady: 'الموقع محفوظ و بيشتغل من غير نت.',
+      confirm: 'متأكد؟'
+    },
+    en: {
+      login: 'Login / Sign up', logout: 'Log out', myAccount: 'My account',
+      loading: 'Loading…', empty: 'Nothing here yet.',
+      needLogin: 'Please sign in first.',
+      needVerify: 'Verify your phone number first.',
+      verifyNow: 'Verify number', sendCode: 'Send verification code',
+      codeSent: 'We sent a code. Enter it here.',
+      notConfigured: 'This service is not configured on the server yet.',
+      marketEmpty: 'No produce listed yet. Be the first!',
+      perKg: 'EGP / kg', available: 'Available', kg: 'kg',
+      order: 'Order', close: 'Close', cancel: 'Cancel', send: 'Send',
+      save: 'Save', accept: 'Accept', reject: 'Reject', complete: 'Received',
+      cancelOrder: 'Cancel order', addListing: 'List your harvest', orders: 'My orders',
+      nearest: 'Nearest charities', locate: 'Find my location',
+      demoRow: 'Demo data for testing', verified: 'Verified',
+      weatherOk: 'Weather looks fine', noAlerts: 'No farm alerts in the next 24 hours.',
+      speak: 'Listen', stopSpeak: 'Stop audio', listening: 'Listening… speak now',
+      voiceUnsupported: 'Voice input is not supported in this browser. Try Chrome.',
+      micDenied: 'Microphone permission is needed.',
+      offlineReady: 'Saved and works offline.',
+      confirm: 'Are you sure?'
+    }
+  };
+  function t(k) { return (T[state.lang] && T[state.lang][k]) || k; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function toast(msg, kind) {
+    var box = $('toast');
+    if (!box) return;
+    box.textContent = msg;
+    box.className = 'toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { box.className = 'toast'; }, 4200);
+  }
+
+  /* ---------- API ---------- */
+  function api(action, opts) {
+    opts = opts || {};
+    var init = { method: opts.method || 'GET', credentials: 'same-origin', headers: {} };
+    if (opts.form) {
+      init.method = 'POST';
+      init.body = opts.form;
+      init.headers['X-Requested-With'] = 'XMLHttpRequest';
+    } else if (init.method !== 'GET' && opts.body) {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(opts.body);
+    }
+    var url = API + '?action=' + encodeURIComponent(action) + (opts.query || '');
+    return fetch(url, init).then(function (r) {
+      return r.json().catch(function () {
+        return { ok: false, code: 'bad_response', message: 'رد غير مفهوم من السيرفر' };
+      }).then(function (data) {
+        data._status = r.status;
+        return data;
+      });
+    }).catch(function () {
+      return { ok: false, code: 'network', message: 'مفيش اتصال بالسيرفر. اتأكد من النت.', message_en: 'Network error' };
+    });
+  }
+  function failMessage(res) {
+    if (!res) return 'حصل خطأ';
+    if (res.code === 'not_configured') {
+      return (state.lang === 'en' ? (res.message_en || res.message) : res.message) + ' — ' + t('notConfigured');
+    }
+    if (res.code === 'network') return state.lang === 'en' ? 'No connection to the server.' : res.message;
+    return (state.lang === 'en' ? (res.message_en || res.message) : res.message) || 'حصل خطأ';
+  }
+  function guard(res, okFn) {
+    if (res && res.ok) { okFn(res); return true; }
+    if (res && res.code === 'unauthorized') { openAuth('login'); toast(failMessage(res), 'err'); return false; }
+    if (res && res.code === 'phone_unverified') { openAuth('otp'); toast(t('needVerify'), 'err'); return false; }
+    toast(failMessage(res), 'err');
+    return false;
+  }
+
+  /* ---------- اللغة و المظهر ---------- */
+  function applyLang() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-ar]').forEach(function (n) {
+      var v = n.getAttribute('data-' + state.lang);
+      if (v !== null) {
+        if (n.hasAttribute('data-attr')) n.setAttribute(n.getAttribute('data-attr'), v);
+        else n.textContent = v;
+      }
+    });
+    var b = $('langBtn'); if (b) b.textContent = state.lang === 'ar' ? 'EN' : 'ع';
+    renderMarket(); renderOrders(); renderCharities(); renderAuthButton();
+  }
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark', !!dark);
+    localStorage.setItem('gh_theme', dark ? 'dark' : 'light');
+    var b = $('themeBtn'); if (b) b.textContent = dark ? '☀' : '☾';
+  }
+
+  /* ---------- حساب المستخدم ---------- */
+  function renderAuthButton() {
+    var b = $('authBtn');
+    if (!b) return;
+    if (state.user) {
+      b.textContent = (state.user.name || '').split(' ')[0] + (state.user.phone_verified ? ' ✓' : '');
+      b.onclick = function () { openAccount(); };
+      b.classList.add('signed');
+    } else {
+      b.textContent = t('login');
+      b.onclick = function () { openAuth('login'); };
+      b.classList.remove('signed');
+    }
+    var v = $('verifyChip');
+    if (v) {
+      v.style.display = state.user && !state.user.phone_verified ? 'inline-flex' : 'none';
+      v.onclick = function () { openAuth('otp'); };
+    }
+  }
+
+  function loadMe() {
+    return api('auth/me').then(function (res) {
+      if (res.ok && res.user) state.user = res.user;
+      else state.user = null;
+      renderAuthButton();
+      return state.user;
+    });
+  }
+
+  /* ---------- المودالات ---------- */
+  function showModal(id) {
+    var m = $(id); if (!m) return;
+    m.classList.add('show');
+    document.body.classList.add('modal-open');
+    var f = m.querySelector('input,select,textarea');
+    if (f) setTimeout(function () { f.focus(); }, 80);
+  }
+  function hideModal(id) {
+    var m = $(id); if (!m) return;
+    m.classList.remove('show');
+    if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open');
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-close]');
+    if (c) { hideModal(c.getAttribute('data-close')); }
+    if (e.target.classList && e.target.classList.contains('modal')) { hideModal(e.target.id); }
+  });
+
+  function openAuth(step) {
+    $('authErr').textContent = '';
+    ['login', 'register', 'otp'].forEach(function (s) {
+      var n = $('auth-' + s);
+      if (n) n.style.display = s === step ? 'block' : 'none';
+    });
+    $('authTitle').textContent = step === 'register' ? (state.lang === 'en' ? 'Create an account' : 'حساب جديد')
+      : step === 'otp' ? (state.lang === 'en' ? 'Verify your phone' : 'تأكيد رقم الموبايل')
+      : (state.lang === 'en' ? 'Sign in' : 'تسجيل الدخول');
+    if (step === 'otp') {
+      $('otpPhone').textContent = state.user ? state.user.phone : '';
+      var info = $('otpInfo');
+      if (state.meta && !state.meta.features.otp.configured) {
+        info.textContent = state.lang === 'en'
+          ? 'No verification channel is enabled on the server yet.'
+          : 'مفيش قناة تحقق متفعّلة على السيرفر لسه.';
+      } else {
+        info.textContent = '';
+      }
+    }
+    showModal('authModal');
+  }
+
+  function doLogin() {
+    var phone = $('loginPhone').value.trim();
+    var pass = $('loginPass').value;
+    if (!phone || !pass) { $('authErr').textContent = state.lang === 'en' ? 'Enter phone and password' : 'اكتب الرقم و كلمة السر'; return; }
+    $('loginBtn').disabled = true;
+    api('auth/login', { method: 'POST', body: { phone: phone, password: pass } }).then(function (res) {
+      $('loginBtn').disabled = false;
+      if (!res.ok) { $('authErr').textContent = failMessage(res); return; }
+      state.user = res.user;
+      hideModal('authModal');
+      renderAuthButton();
+      toast(state.lang === 'en' ? 'Signed in' : 'أهلاً بيك');
+      refreshAll();
+      if (!res.user.phone_verified) openAuth('otp');
+    });
+  }
+
+  function doRegister() {
+    var body = {
+      name: $('regName').value.trim(),
+      phone: $('regPhone').value.trim(),
+      email: $('regEmail').value.trim(),
+      password: $('regPass').value,
+      role: $('regRole').value
+    };
+    $('regBtn').disabled = true;
+    api('auth/register', { method: 'POST', body: body }).then(function (res) {
+      $('regBtn').disabled = false;
+      if (!res.ok) {
+        var msg = failMessage(res);
+        if (res.fields) msg += ' — ' + Object.values(res.fields).join('، ');
+        $('authErr').textContent = msg;
+        return;
+      }
+      state.user = res.user;
+      renderAuthButton();
+      toast(state.lang === 'en' ? 'Account created' : 'تم إنشاء الحساب');
+      var otp = res.otp || {};
+      if (otp.sent) {
+        openAuth('otp');
+        toast(t('codeSent'));
+      } else if (otp.reason === 'not_configured' || otp.reason === 'no_email' || otp.reason === 'send_failed') {
+        hideModal('authModal');
+        toast((otp.message || '') + ' ' + (state.lang === 'en' ? 'You can browse now; verification is needed before selling or ordering.' : 'تقدر تتصفح دلوقتي، والتحقق مطلوب قبل البيع أو الطلب.'), 'warn');
+      } else {
+        hideModal('authModal');
+      }
+      refreshAll();
+    });
+  }
+
+  function doRequestOtp() {
+    $('otpSendBtn').disabled = true;
+    api('auth/otp/request', { method: 'POST', body: {} }).then(function (res) {
+      $('otpSendBtn').disabled = false;
+      if (!guard(res, function (r) {
+        if (r.otp && r.otp.sent) { toast(t('codeSent')); $('otpStep2').style.display = 'block'; }
+        else { $('authErr').textContent = (r.otp && r.otp.message) || failMessage({ code: 'not_configured' }); }
+      })) return;
+    });
+  }
+
+  function doVerifyOtp() {
+    var code = ($('otpCode').value || '').replace(/\D/g, '');
+    if (code.length !== 6) { $('authErr').textContent = state.lang === 'en' ? 'The code is 6 digits' : 'الكود 6 أرقام'; return; }
+    api('auth/otp/verify', { method: 'POST', body: { code: code } }).then(function (res) {
+      if (!res.ok) { $('authErr').textContent = failMessage(res); return; }
+      state.user = res.user;
+      renderAuthButton();
+      hideModal('authModal');
+      toast(state.lang === 'en' ? 'Phone verified' : 'تم تأكيد الرقم ✓');
+      refreshAll();
+    });
+  }
+
+  function doLogout() {
+    api('auth/logout', { method: 'POST', body: {} }).then(function () {
+      state.user = null;
+      hideModal('accountModal');
+      renderAuthButton();
+      toast(state.lang === 'en' ? 'Signed out' : 'خرجت من الحساب');
+      refreshAll();
+    });
+  }
+
+  function openAccount() {
+    var u = state.user;
+    if (!u) return;
+    $('accName').textContent = u.name;
+    $('accPhone').textContent = u.phone;
+    $('accRole').textContent = u.role;
+    $('accVerified').textContent = u.phone_verified ? '✓' : '—';
+    $('accVerifyBtn').style.display = u.phone_verified ? 'none' : 'inline-flex';
+    renderWaConfirm(u);
+    showModal('accountModal');
+  }
+
+  /* لينك واتساب اختياري: مجرد فتح محادثة مع الفريق، مش تحقق من الرقم ولا بيمنع أي إجراء. */
+  function renderWaConfirm(u) {
+    var box = $('waBox'), a = $('waConfirm');
+    if (!box || !a) return;
+    var num = (state.meta && state.meta.whatsapp_contact) ? String(state.meta.whatsapp_contact).replace(/\D/g, '') : '';
+    if (!num || !u) { box.style.display = 'none'; return; }
+    var msg = state.lang === 'en'
+      ? 'Hello Green Harvest, I just signed up. My name is ' + (u.name || '') + ' and my phone is ' + (u.phone || '') + '.'
+      : 'أهلاً حصاد أخضر، أنا سجلت في المنصة. اسمي ' + (u.name || '') + ' و رقمي ' + (u.phone || '') + '.';
+    a.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+    box.style.display = 'block';
+  }
+
+  /* ---------- طبيب النبات ---------- */
+  function pickImage() {
+    var f = $('plantImage').files[0];
+    var p = $('preview');
+    p.innerHTML = '';
+    if (!f) return;
+    var img = new Image();
+    img.src = URL.createObjectURL(f);
+    img.alt = '';
+    img.style.maxWidth = '100%';
+    img.style.borderRadius = '14px';
+    p.appendChild(img);
+  }
+
+  function doDiagnose() {
+    var f = $('plantImage').files[0];
+    if (!f) { toast(state.lang === 'en' ? 'Choose a photo first' : 'اختار صورة النبات الأول', 'warn'); return; }
+    if (!state.user) { openAuth('login'); toast(t('needLogin'), 'warn'); return; }
+    var fd = new FormData();
+    fd.append('image', f);
+    fd.append('crop', $('plantCrop').value.trim());
+    fd.append('lang', state.lang);
+    var btn = $('diagnoseBtn');
+    btn.disabled = true;
+    $('diagnosis').className = 'result show';
+    $('diagnosis').textContent = t('loading');
+    api('ai/diagnose', { form: fd }).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok) { $('diagnosis').textContent = failMessage(res); return; }
+      renderDiagnosis(res);
+    });
+  }
+
+  function renderDiagnosis(res) {
+    var box = $('diagnosis');
+    box.innerHTML = '';
+    var r = res.result;
+    if (!r) {
+      box.textContent = res.text || '';
+      return;
+    }
+    var head = el('div', 'diag-head');
+    head.appendChild(el('b', '', r.crop || ''));
+    if (typeof r.confidence === 'number') head.appendChild(el('span', 'badge', r.confidence + '%'));
+    box.appendChild(head);
+    box.appendChild(el('p', 'diag-issue', r.issue || ''));
+    if (r.symptoms && r.symptoms.length) {
+      box.appendChild(el('b', 'diag-label', state.lang === 'en' ? 'What I see' : 'اللي باين'));
+      var ul = el('ul');
+      r.symptoms.forEach(function (s) { ul.appendChild(el('li', '', s)); });
+      box.appendChild(ul);
+    }
+    if (r.causes && r.causes.length) {
+      box.appendChild(el('b', 'diag-label', state.lang === 'en' ? 'Possible causes' : 'أسباب محتملة'));
+      var ul2 = el('ul');
+      r.causes.forEach(function (s) { ul2.appendChild(el('li', '', s)); });
+      box.appendChild(ul2);
+    }
+    if (r.actions && r.actions.length) {
+      box.appendChild(el('b', 'diag-label', state.lang === 'en' ? 'Safe next steps' : 'خطوات آمنة'));
+      var ul3 = el('ul');
+      r.actions.forEach(function (s) { ul3.appendChild(el('li', '', s)); });
+      box.appendChild(ul3);
+    }
+    box.appendChild(el('p', 'disclaimer', res.disclaimer || ''));
+    var btn = el('button', 'smallbtn', t('speak'));
+    btn.onclick = function () { speak(box.innerText); };
+    box.appendChild(btn);
+  }
+
+  /* ---------- المساعد ---------- */
+  function addBubble(text, who) {
+    var log = $('chatlog');
+    var b = el('div', 'bubble ' + who, text);
+    if (who === 'bot') {
+      var s = el('button', 'iconbtn speakbtn', '🔊');
+      s.title = t('speak');
+      s.onclick = function () { speak(text); };
+      b.appendChild(s);
+    }
+    log.appendChild(b);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function sendChat() {
+    var input = $('chatInput');
+    var v = input.value.trim();
+    if (!v) return;
+    if (!state.user) { openAuth('login'); toast(t('needLogin'), 'warn'); return; }
+    addBubble(v, 'user');
+    input.value = '';
+    var typing = el('div', 'bubble bot typing', '…');
+    $('chatlog').appendChild(typing);
+    $('chatlog').scrollTop = $('chatlog').scrollHeight;
+    api('ai/chat', { method: 'POST', body: { message: v, session_id: state.chatSession } }).then(function (res) {
+      typing.remove();
+      if (!res.ok) { addBubble(failMessage(res), 'bot'); return; }
+      if (res.session_id) { state.chatSession = res.session_id; localStorage.setItem('gh_chat', res.session_id); }
+      addBubble(res.reply, 'bot');
+      speak(res.reply);
+    });
+  }
+
+  /* ---------- الصوت ---------- */
+  var speaking = null;
+  function speak(text) {
+    if (!('speechSynthesis' in window)) { toast(t('voiceUnsupported'), 'warn'); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(text || '').slice(0, 600));
+    u.lang = state.lang === 'ar' ? 'ar-EG' : 'en-US';
+    u.rate = 0.98;
+    var voices = window.speechSynthesis.getVoices();
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(state.lang === 'ar' ? 'ar' : 'en') === 0) { u.voice = voices[i]; break; }
+    }
+    speaking = u;
+    window.speechSynthesis.speak(u);
+  }
+  function stopSpeak() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  var recog = null;
+  function startVoice(targetId) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast(t('voiceUnsupported'), 'warn'); return; }
+    if (recog) { try { recog.abort(); } catch (e) {} recog = null; }
+    var r = new SR();
+    r.lang = state.lang === 'ar' ? 'ar-EG' : 'en-US';
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    var target = targetId ? $(targetId) : $('chatInput');
+    var base = target.value || '';
+    var micBtn = $('micBtn');
+    if (micBtn) micBtn.classList.add('listening');
+    toast(t('listening'));
+    r.onresult = function (e) {
+      var txt = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+      target.value = (base ? base + ' ' : '') + txt;
+      if (e.results[e.results.length - 1].isFinal && !targetId) {
+        // في الشات نبعت تلقائي لما الكلام يخلص
+        setTimeout(function () { if (target.value.trim()) sendChat(); }, 400);
+      }
+    };
+    r.onerror = function (ev) {
+      if (micBtn) micBtn.classList.remove('listening');
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast(t('micDenied'), 'err');
+      else if (ev.error === 'no-speech') toast(state.lang === 'en' ? 'I did not hear anything.' : 'مسِمتش حاجة. جرّب تاني.', 'warn');
+      else if (ev.error !== 'aborted') toast(state.lang === 'en' ? 'Voice error: ' + ev.error : 'مشكلة في الصوت: ' + ev.error, 'err');
+    };
+    r.onend = function () { if (micBtn) micBtn.classList.remove('listening'); };
+    recog = r;
+    try { r.start(); } catch (e) { toast(t('voiceUnsupported'), 'warn'); }
+  }
+
+  /* ---------- السوق ---------- */
+  function loadListings() {
+    var q = [];
+    var crop = $('fCrop') ? $('fCrop').value.trim() : '';
+    var gov = $('fGov') ? $('fGov').value : '';
+    var search = $('fSearch') ? $('fSearch').value.trim() : '';
+    if (crop) q.push('crop=' + encodeURIComponent(crop));
+    if (gov) q.push('governorate=' + encodeURIComponent(gov));
+    if (search) q.push('q=' + encodeURIComponent(search));
+    var grid = $('marketGrid');
+    if (grid) grid.innerHTML = '<div class="skeleton">' + t('loading') + '</div>';
+    api('market/listings', { query: q.length ? '&' + q.join('&') : '' }).then(function (res) {
+      if (!res.ok) { if (grid) grid.textContent = failMessage(res); return; }
+      state.listings = res.items;
+      renderMarket(res.total);
+    });
+  }
+
+  function renderMarket(total) {
+    var grid = $('marketGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    var count = $('marketCount');
+    if (count) count.textContent = total === undefined ? state.listings.length : total;
+    if (!state.listings.length) {
+      grid.appendChild(el('p', 'empty', t('marketEmpty')));
+      return;
+    }
+    state.listings.forEach(function (l) {
+      var card = el('article', 'market-card');
+      var img = el('div', 'market-img', cropEmoji(l.crop));
+      card.appendChild(img);
+      var body = el('div', 'market-body');
+      body.appendChild(el('h3', '', l.crop));
+      var meta = el('p', 'muted');
+      meta.textContent = l.area + ' · ' + l.governorate + (l.seller && l.seller.verified ? ' · ✓' : '');
+      body.appendChild(meta);
+      var price = el('div', 'price');
+      price.textContent = l.price_per_kg + ' ' + t('perKg');
+      body.appendChild(price);
+      var avail = el('div', 'avail');
+      avail.textContent = t('available') + ': ' + l.remaining_kg + ' ' + t('kg');
+      body.appendChild(avail);
+      if (l.description) body.appendChild(el('p', 'muted small', l.description));
+      var actions = el('div', 'card-actions');
+      if (l.is_mine) {
+        var closeBtn = el('button', 'outline', t('close'));
+        closeBtn.onclick = function () { closeListing(l.id); };
+        actions.appendChild(closeBtn);
+      } else if (l.status === 'active' && l.remaining_kg > 0) {
+        var btn = el('button', 'primary', t('order'));
+        btn.onclick = function () { openOrder(l); };
+        actions.appendChild(btn);
+      } else {
+        actions.appendChild(el('span', 'badge', l.status));
+      }
+      body.appendChild(actions);
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+  }
+
+  function cropEmoji(crop) {
+    var c = (crop || '').toLowerCase();
+    if (/طماطم|tomato/.test(c)) return '🍅';
+    if (/بطاط|potato/.test(c)) return '🥔';
+    if (/موالح|برتق|ليمون|citrus|orange/.test(c)) return '🍊';
+    if (/قمح|wheat/.test(c)) return '🌾';
+    if (/خيار|cucumber/.test(c)) return '🥒';
+    if (/بصل|onion/.test(c)) return '🧅';
+    if (/فراول|strawberr/.test(c)) return '🍓';
+    return '🌱';
+  }
+
+  function openOrder(listing) {
+    if (!state.user) { openAuth('login'); toast(t('needLogin'), 'warn'); return; }
+    $('orderListingId').value = listing.id;
+    $('orderTitle').textContent = listing.crop + ' — ' + listing.price_per_kg + ' ' + t('perKg');
+    $('orderMax').textContent = t('available') + ': ' + listing.remaining_kg + ' ' + t('kg');
+    var q = $('orderQty');
+    q.value = '';
+    q.max = listing.remaining_kg;
+    $('orderNote').value = '';
+    $('orderErr').textContent = '';
+    showModal('orderModal');
+  }
+
+  function submitOrder() {
+    var id = parseInt($('orderListingId').value, 10);
+    var qty = parseFloat($('orderQty').value);
+    if (!qty || qty <= 0) { $('orderErr').textContent = state.lang === 'en' ? 'Enter a quantity' : 'اكتب الكمية'; return; }
+    api('market/order/create', { method: 'POST', body: { listing_id: id, quantity_kg: qty, note: $('orderNote').value.trim() } }).then(function (res) {
+      if (!guard(res, function (r) {
+        hideModal('orderModal');
+        toast(state.lang === 'en' ? 'Order sent to the seller' : 'الطلب اتبعت للبائع ✓');
+        loadListings(); loadOrders();
+      })) {
+        $('orderErr').textContent = failMessage(res);
+      }
+    });
+  }
+
+  function closeListing(id) {
+    if (!confirm(t('confirm'))) return;
+    api('market/listing/close', { method: 'POST', body: { id: id } }).then(function (res) {
+      guard(res, function () { toast(state.lang === 'en' ? 'Listing closed' : 'المحصول اتقفل'); loadListings(); });
+    });
+  }
+
+  function openListingForm() {
+    if (!state.user) { openAuth('login'); toast(t('needLogin'), 'warn'); return; }
+    if (state.user.role !== 'farmer' && state.user.role !== 'admin') {
+      toast(state.lang === 'en' ? 'Only farmer accounts can list produce.' : 'النشر متاح لحسابات المزارعين بس.', 'warn');
+      return;
+    }
+    $('listingErr').textContent = '';
+    showModal('listingModal');
+  }
+
+  function submitListing() {
+    var body = {
+      crop: $('lCrop').value.trim(),
+      quantity_kg: parseFloat($('lQty').value),
+      price_per_kg: parseFloat($('lPrice').value),
+      governorate: $('lGov').value,
+      area: $('lArea').value.trim(),
+      description: $('lDesc').value.trim()
+    };
+    api('market/listing/create', { method: 'POST', body: body }).then(function (res) {
+      if (!guard(res, function () {
+        hideModal('listingModal');
+        toast(state.lang === 'en' ? 'Listed' : 'محصولك اتنشر ✓');
+        ['lCrop', 'lQty', 'lPrice', 'lArea', 'lDesc'].forEach(function (k) { $(k).value = ''; });
+        loadListings();
+      })) {
+        var msg = failMessage(res);
+        if (res.fields) msg += ' — ' + Object.values(res.fields).join('، ');
+        $('listingErr').textContent = msg;
+      }
+    });
+  }
+
+  function loadOrders() {
+    if (!state.user) { state.orders = { incoming: [], outgoing: [] }; return Promise.resolve(); }
+    return Promise.all([
+      api('market/orders', { query: '&box=incoming' }),
+      api('market/orders', { query: '&box=outgoing' })
+    ]).then(function (r) {
+      state.orders.incoming = r[0].ok ? r[0].items : [];
+      state.orders.outgoing = r[1].ok ? r[1].items : [];
+      renderOrders();
+    });
+  }
+
+  function orderRow(o, box) {
+    var row = el('div', 'order-row');
+    var head = el('div', 'order-head');
+    head.appendChild(el('b', '', o.crop));
+    head.appendChild(el('span', 'badge st-' + o.status, statusLabel(o.status)));
+    row.appendChild(head);
+    var meta = el('div', 'muted small');
+    meta.textContent = o.quantity_kg + ' ' + t('kg') + ' × ' + o.unit_price + ' = ' + o.total_price + ' ج.م · ' + o.counterpart.name;
+    row.appendChild(meta);
+    if (o.counterpart.phone) {
+      var ph = el('div', 'small');
+      ph.textContent = '📞 ' + o.counterpart.phone;
+      row.appendChild(ph);
+    }
+    var acts = el('div', 'card-actions');
+    if (box === 'incoming' && o.status === 'pending') {
+      acts.appendChild(btnAct(o.id, 'accept', t('accept'), 'primary'));
+      acts.appendChild(btnAct(o.id, 'reject', t('reject'), 'outline'));
+    }
+    if (box === 'outgoing' && o.status === 'pending') {
+      acts.appendChild(btnAct(o.id, 'cancel', t('cancelOrder'), 'outline'));
+    }
+    if (box === 'outgoing' && o.status === 'accepted') {
+      acts.appendChild(btnAct(o.id, 'complete', t('complete'), 'primary'));
+      acts.appendChild(btnAct(o.id, 'cancel', t('cancelOrder'), 'outline'));
+    }
+    if (box === 'incoming' && o.status === 'accepted') {
+      acts.appendChild(btnAct(o.id, 'cancel', t('cancelOrder'), 'outline'));
+    }
+    if (acts.children.length) row.appendChild(acts);
+    return row;
+  }
+
+  function btnAct(id, action, label, cls) {
+    var b = el('button', cls, label);
+    b.onclick = function () {
+      if (action === 'cancel' && !confirm(t('confirm'))) return;
+      b.disabled = true;
+      api('market/order/action', { method: 'POST', body: { id: id, action: action } }).then(function (res) {
+        b.disabled = false;
+        guard(res, function () { loadOrders(); loadListings(); });
+      });
+    };
+    return b;
+  }
+
+  function statusLabel(s) {
+    var map = {
+      ar: { pending: 'منتظر', accepted: 'مقبول', rejected: 'مرفوض', completed: 'مكتمل', cancelled: 'ملغي', active: 'متاح', sold: 'اتباع', closed: 'مقفول' },
+      en: { pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', completed: 'Completed', cancelled: 'Cancelled', active: 'Active', sold: 'Sold', closed: 'Closed' }
+    };
+    return (map[state.lang] || map.ar)[s] || s;
+  }
+
+  function renderOrders() {
+    var inc = $('ordersIn'), out = $('ordersOut');
+    if (!inc || !out) return;
+    inc.innerHTML = ''; out.innerHTML = '';
+    if (!state.orders.incoming.length) inc.appendChild(el('p', 'empty', t('empty')));
+    else state.orders.incoming.forEach(function (o) { inc.appendChild(orderRow(o, 'incoming')); });
+    if (!state.orders.outgoing.length) out.appendChild(el('p', 'empty', t('empty')));
+    else state.orders.outgoing.forEach(function (o) { out.appendChild(orderRow(o, 'outgoing')); });
+  }
+
+  /* ---------- الجمعيات ---------- */
+  var map = null, markers = [];
+  function loadCharities() {
+    api('charities/list').then(function (res) {
+      if (!res.ok) return;
+      state.charity = res.items;
+      renderCharities();
+      initMap(res.items);
+    });
+  }
+
+  function renderCharities() {
+    var list = $('charityList');
+    if (!list || !state.charity) return;
+    list.innerHTML = '';
+    state.charity.slice(0, 8).forEach(function (c) {
+      var card = el('div', 'charity-card');
+      card.appendChild(el('div', 'charity-icon', c.verified ? '✅' : '🏷️'));
+      var body = el('div');
+      body.appendChild(el('b', '', c.name));
+      var line = el('p', 'small muted', [c.area, c.governorate].filter(Boolean).join(' · '));
+      body.appendChild(line);
+      if (c.is_demo) body.appendChild(el('span', 'badge demo', t('demoRow')));
+      if (c.verified) body.appendChild(el('span', 'badge ok', t('verified')));
+      card.appendChild(body);
+      list.appendChild(card);
+    });
+  }
+
+  function initMap(items) {
+    var box = $('charityMap');
+    if (!box || typeof L === 'undefined') {
+      if (box) box.innerHTML = '<div class="map-fallback">' + (state.lang === 'en' ? 'Map could not load.' : 'الخريطة مش محملة.') + '</div>';
+      return;
+    }
+    if (!map) {
+      map = L.map('charityMap', { scrollWheelZoom: false }).setView([30.79, 31.0], 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
+    }
+    markers.forEach(function (m) { map.removeLayer(m); });
+    markers = [];
+    items.forEach(function (c) {
+      if (c.lat === null || c.lng === null) return;
+      var m = L.marker([c.lat, c.lng]).addTo(map);
+      m.bindPopup('<b>' + escapeHtml(c.name) + '</b><br>' + escapeHtml([c.area, c.governorate].filter(Boolean).join(' · ')));
+      markers.push(m);
+    });
+    if (markers.length) {
+      var g = L.featureGroup(markers);
+      map.fitBounds(g.getBounds().pad(0.25));
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function locateMe() {
+    if (!navigator.geolocation) { toast(state.lang === 'en' ? 'Location not supported' : 'المتصفح مش بيدعم تحديد الموقع', 'warn'); return; }
+    toast(state.lang === 'en' ? 'Getting your location…' : 'بحدد موقعك…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      if (map) map.setView([lat, lng], 11);
+      L.circle([lat, lng], { radius: 300, color: '#246b45' }).addTo(map);
+      api('charities/nearest', { query: '&lat=' + lat + '&lng=' + lng + '&limit=5' }).then(function (res) {
+        if (!res.ok) { toast(failMessage(res), 'err'); return; }
+        var list = $('charityList');
+        list.innerHTML = '';
+        res.items.forEach(function (c) {
+          var card = el('div', 'charity-card');
+          card.appendChild(el('div', 'charity-icon', '📍'));
+          var body = el('div');
+          body.appendChild(el('b', '', c.name));
+          body.appendChild(el('p', 'small muted', c.distance_km + ' ' + (state.lang === 'en' ? 'km away' : 'كم') + ' · ' + (c.area || '')));
+          if (c.is_demo) body.appendChild(el('span', 'badge demo', t('demoRow')));
+          card.appendChild(body);
+          list.appendChild(card);
+        });
+        if (!res.items.length) list.appendChild(el('p', 'empty', t('empty')));
+      });
+      loadWeather(lat, lng);
+    }, function () {
+      toast(state.lang === 'en' ? 'Could not get your location.' : 'مقدرناش نحدد موقعك. اسمح بالموقع أو اكتب منطقتك.', 'warn');
+    }, { timeout: 12000, maximumAge: 60000 });
+  }
+
+  function loadWeather(lat, lng) {
+    var strip = $('weatherStrip');
+    if (!strip) return;
+    api('weather/alerts', { query: '&lat=' + lat + '&lng=' + lng }).then(function (res) {
+      strip.style.display = 'block';
+      strip.innerHTML = '';
+      if (!res.ok) {
+        strip.appendChild(el('span', 'muted', failMessage(res)));
+        return;
+      }
+      var head = el('b', '', state.lang === 'en' ? 'Farm alerts (24h)' : 'تنبيهات الـ24 ساعة');
+      strip.appendChild(head);
+      if (!res.alerts.length) {
+        strip.appendChild(el('span', 'ok', t('noAlerts')));
+      } else {
+        res.alerts.forEach(function (a) {
+          var chip = el('span', 'alert-chip ' + a.level);
+          chip.textContent = a.title + ' — ' + a.detail;
+          strip.appendChild(chip);
+        });
+      }
+    });
+  }
+
+  function submitDonation() {
+    var body = {
+      crop: $('donCrop').value.trim(),
+      quantity: $('donQty').value.trim(),
+      area: $('donArea').value.trim(),
+      note: $('donNote').value.trim(),
+      charity_id: $('donCharity').value ? parseInt($('donCharity').value, 10) : 0
+    };
+    api('donations/create', { method: 'POST', body: body }).then(function (res) {
+      if (!guard(res, function () {
+        $('donResult').className = 'result show';
+        $('donResult').textContent = state.lang === 'en' ? 'Donation offer saved.' : 'طلب التبرع اتسجل ✓';
+        ['donCrop', 'donQty', 'donArea', 'donNote'].forEach(function (k) { $(k).value = ''; });
+      })) {
+        $('donResult').className = 'result show err';
+        $('donResult').textContent = failMessage(res);
+      }
+    });
+  }
+
+  /* ---------- تحميل أولي ---------- */
+  function refreshAll() {
+    loadListings();
+    loadOrders();
+  }
+
+  function boot() {
+    applyTheme(localStorage.getItem('gh_theme') === 'dark');
+    var lb = $('langBtn');
+    if (lb) lb.onclick = function () { state.lang = state.lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('gh_lang', state.lang); applyLang(); };
+    var tb = $('themeBtn');
+    if (tb) tb.onclick = function () { applyTheme(!document.body.classList.contains('dark')); };
+
+    var bind = function (id, fn) { var n = $(id); if (n) n.onclick = fn; };
+    bind('loginBtn', doLogin);
+    bind('regBtn', doRegister);
+    bind('otpSendBtn', doRequestOtp);
+    bind('otpVerifyBtn', doVerifyOtp);
+    bind('otpShowBtn', function () { $('otpStep2').style.display = 'block'; });
+    bind('logoutBtn', doLogout);
+    bind('accVerifyBtn', function () { hideModal('accountModal'); openAuth('otp'); });
+    bind('toRegister', function () { openAuth('register'); });
+    bind('toLogin', function () { openAuth('login'); });
+    bind('diagnoseBtn', doDiagnose);
+    var pi = $('plantImage');
+    if (pi) pi.addEventListener('change', pickImage);
+    bind('sendChat', sendChat);
+    bind('micBtn', function () { startVoice(null); });
+    bind('stopSpeakBtn', stopSpeak);
+    bind('newListingBtn', openListingForm);
+    bind('saveListingBtn', submitListing);
+    bind('submitOrderBtn', submitOrder);
+    bind('ordersBtn', function () { loadOrders(); showModal('ordersModal'); });
+    bind('locateBtn', locateMe);
+    bind('donBtn', submitDonation);
+    bind('marketSearchBtn', loadListings);
+    ['fCrop', 'fSearch'].forEach(function (id) {
+      var n = $(id);
+      if (n) n.addEventListener('keydown', function (e) { if (e.key === 'Enter') loadListings(); });
+    });
+    var fg = $('fGov'); if (fg) fg.addEventListener('change', loadListings);
+    var ci = $('chatInput');
+    if (ci) ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendChat(); });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+
+    api('meta').then(function (res) {
+      if (res.ok) { state.meta = res; fillFeatures(); }
+      return loadMe();
+    }).then(function () {
+      refreshAll();
+      loadCharities();
+      applyLang();
+    });
+  }
+
+  function fillFeatures() {
+    var f = state.meta.features;
+    var mark = function (id, ok) {
+      var n = $(id);
+      if (!n) return;
+      n.textContent = ok ? (state.lang === 'en' ? 'Connected' : 'متصل') : (state.lang === 'en' ? 'Not configured' : 'غير مفعّل');
+      n.className = 'badge ' + (ok ? 'ok' : 'off');
+    };
+    mark('stAi', f.ai.configured);
+    mark('stWeather', f.weather.configured);
+    mark('stDb', f.database.connected);
+    mark('stOtp', f.otp.configured);
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();

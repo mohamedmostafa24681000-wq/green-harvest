@@ -1,0 +1,51 @@
+تشغيل Green Harvest على XAMPP (على اللابتوب، من غير إنترنت و من غير أي حساب)
+=========================================================================
+
+المتطلبات: XAMPP بنسخة PHP 8.2 أو أحدث (النسخة العادية فيها MySQL و phpMyAdmin).
+
+الخطوات
+-------
+1) شغّل XAMPP Control Panel، و اضغط Start على Apache و على MySQL.
+   لازم الاتنين يبقوا خضر.
+
+2) انسخ مجلد Green_Harvest كله جوه:
+   C:\xampp\htdocs\Green_Harvest
+   (على الماك: /Applications/XAMPP/htdocs/Green_Harvest)
+   النتيجة: C:\xampp\htdocs\Green_Harvest\index.html
+
+3) افتح phpMyAdmin من http://localhost/phpmyadmin
+   - تبويب Databases -> اكتب الاسم: greenharvest -> Create.
+   - اختار قاعدة greenharvest -> تبويب Import -> Choose File ->
+     database\schema.mysql.sql -> Go.
+   - كرر الاستيراد مرة تانية بملف database\seed_demo.sql (بيانات تجريبية للجمعيات).
+
+4) اعمل ملف إعدادات:
+   انسخ config\config.example.php و سمّي النسخة: config\config.local.php
+   و عدّل الجزء ده بس:
+
+   'db' => [
+       'driver' => 'mysql',
+       'host'   => '127.0.0.1',
+       'port'   => 3306,
+       'name'   => 'greenharvest',
+       'user'   => 'root',
+       'pass'   => '',        // في XAMPP كلمة سر root فاضية افتراضياً
+   ],
+
+   و لو عايز تجرب أكواد التحقق محلياً:
+   'services' => ['otp' => ['default_channel' => 'dev', 'dev' => ['enabled' => true]]],
+   (الكود بيتكتب في storage\logs\otp.log)
+
+5) افتح: http://localhost/Green_Harvest/
+   و اتأكد إن: http://localhost/Green_Harvest/api/index.php?action=health
+   بترجع "ok": true و "missing_tables": [].
+
+6) جرّب: حساب جديد -> كود التحقق من الملف -> أضف محصول -> اطلب من حساب تاني.
+
+ملاحظات
+-------
+- الخدمات اللي محتاجة مفتاح (Gemini و OpenWeather) هتقول "غير مفعّل" لحد ما تحط مفتاح في config.local.php.
+  الخرايط شغالة من غير مفتاح، بس محتاجة إنترنت عشان تحمّل بلاطات OpenStreetMap.
+- config.local.php فيه كلمة سر قاعدة البيانات، فمتحطهوش على GitHub ولا تبعته لأي حد.
+- المجلد ده هو نفسه اللي بيروح على Railway، بس هناك الإعدادات بتيجي من متغيرات البيئة بدل الملف.
+- لو Apache رفض يشتغل: غالباً منفذ 80 مشغول (Skype أو IIS). غيّره من Config -> httpd.conf.

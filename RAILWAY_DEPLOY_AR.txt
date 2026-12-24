@@ -1,0 +1,35 @@
+نشر Green Harvest على Railway (خطة Free)
+========================================
+
+اللي محتاجينه من صاحب المشروع: دوسة "Sign in with GitHub" على railway.com. مفيش كارت بنك.
+
+1) New Project -> Deploy from GitHub repo -> اختار المستودع اللي فيه الكود ده.
+   Railway هيلاقي Dockerfile و يبني الصورة لوحده.
+2) في نفس المشروع: New -> Database -> MySQL.
+   Railway بيعمل متغيرات MYSQLHOST و MYSQLPORT و MYSQLDATABASE و MYSQLUSER و MYSQLPASSWORD.
+3) على خدمة الويب، Variables:
+   DB_DRIVER=mysql
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASS=${{MySQL.MYSQLPASSWORD}}
+   APP_ENV=production
+   APP_DEBUG=0
+   GEMINI_API_KEY=...        (من الخزنة)
+   OPENWEATHER_API_KEY=...   (من الخزنة)
+   MAIL_PROVIDER=brevo
+   MAIL_API_KEY=...
+   MAIL_FROM=...
+   MAIL_FROM_NAME=Green Harvest
+   OTP_EMAIL_ENABLED=1
+   WHATSAPP_CONTACT=...
+4) Settings -> Networking -> Generate Domain. ده الرابط العام.
+5) اتأكد إن: https://<domain>/api/index.php?action=health بترجع ok:true و missing_tables:[].
+   أول طلب بعد سكون بياخد لحد دقيقة (الخدمة بتصحى).
+
+ملاحظات
+-------
+- مفيش أي مفتاح أو كلمة سر في الكود أو في المستودع؛ كلها متغيرات بيئة على المنصة.
+- الخطة المجانية فيها 5 دولار رصيد استخدام شهرياً، و الخدمة بتنام لو مفيش زيارات.
+- يوم المعرض: افتح الموقع قبل العرض بـ10 دقايق عشان يكون صاحي (شوف EXPO_WARMUP).

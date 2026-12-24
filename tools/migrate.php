@@ -1,0 +1,37 @@
+<?php
+/** يستورد schema قاعدة البيانات (وبيانات تجريبية لو طُلب). يُشغّل من سطر الأوامر فقط. */
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("CLI only\n");
+}
+require __DIR__ . '/../app/config.php';
+require __DIR__ . '/../app/db.php';
+
+$driver = gh_config('db.driver', 'mysql');
+$file = __DIR__ . '/../database/schema.' . ($driver === 'sqlite' ? 'sqlite' : 'mysql') . '.sql';
+$sql = file_get_contents($file);
+if ($sql === false) {
+    fwrite(STDERR, "Cannot read {$file}\n");
+    exit(1);
+}
+
+$pdo = gh_db();
+$statements = array_filter(array_map('trim', preg_split('/;\s*\n/', $sql)));
+$count = 0;
+foreach ($statements as $stmt) {
+    if ($stmt === '' || strpos($stmt, '--') === 0) {
+        continue;
+    }
+    $pdo->exec($stmt);
+    $count++;
+}
+echo "Applied {$count} statements from " . basename($file) . " (" . $driver . ")\n";
+
+if (in_array('--seed', $argv, true)) {
+    $seed = file_get_contents(__DIR__ . '/../database/seed_demo.sql');
+    foreach (array_filter(array_map('trim', preg_split('/;\s*\n/', $seed))) as $stmt) {
+        if ($stmt === '' || strpos($stmt, '--') === 0) { continue; }
+        $pdo->exec($stmt);
+    }
+    echo "Seeded demo charities\n";
+}

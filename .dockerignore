@@ -1,0 +1,7 @@
+.git
+config/config.local.php
+storage/logs/*
+storage/uploads/*
+storage/*.sqlite*
+test
+*.zip
