@@ -1,5 +1,5 @@
 /* Service worker: نسخة الكاش متغيّرة مع كل إصدار، عشان ما يعلقش على نسخة قديمة. */
-const VERSION = 'gh-v16-20261224-hero';
+const VERSION = 'gh-v17-20261224-icons';
 const SHELL = [
   './',
   './index.html',

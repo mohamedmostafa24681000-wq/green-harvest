@@ -737,7 +737,15 @@
     var box = $('heroBoardRows');
     if (!box) return;
     box.innerHTML = '';
-    var items = state.listings.slice(0, 4);
+    // صف واحد لكل محصول: نجمع الأسماء المتكررة و نعرض أرخص سعر و منطقة البائع
+    var byCrop = {};
+    state.listings.forEach(function (l) {
+      var key = String(l.crop || '').trim().toLowerCase();
+      if (!key) return;
+      var cur = byCrop[key];
+      if (!cur || Number(l.price_per_kg) < Number(cur.price_per_kg)) byCrop[key] = l;
+    });
+    var items = Object.keys(byCrop).map(function (k) { return byCrop[k]; }).slice(0, 4);
     var cnt = $('heroBoardCount');
     if (cnt) cnt.textContent = items.length ? (items.length + ' محصول') : '';
     if (!items.length) {
@@ -748,7 +756,8 @@
     }
     items.forEach(function (l) {
       var row = el('div', 'pbrow');
-      row.appendChild(el('span', 'name', l.crop));
+      var label = l.crop + (l.area ? ' · ' + l.area : '');
+      row.appendChild(el('span', 'name', label));
       row.appendChild(el('span', 'leader'));
       row.appendChild(el('span', 'amt', Number(l.price_per_kg).toFixed(2)));
       box.appendChild(row);
