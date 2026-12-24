@@ -20,6 +20,9 @@ if ($sql === false) {
 }
 
 $pdo = gh_db();
+// شيل سطور التعليقات قبل التقسيم، وإلا أول جملة بعد التعليق بتتجاهل
+$lines = preg_grep('/^\s*--/', explode("\n", $sql), PREG_GREP_INVERT);
+$sql = implode("\n", $lines);
 $statements = array_filter(array_map('trim', preg_split('/;\s*\n/', $sql)));
 $count = 0;
 foreach ($statements as $stmt) {
@@ -33,6 +36,8 @@ echo "Applied {$count} statements from " . basename($file) . " (" . $driver . ")
 
 if (in_array('--seed', $argv, true)) {
     $seed = file_get_contents(__DIR__ . '/../database/seed_demo.sql');
+    $seedLines = preg_grep('/^\s*--/', explode("\n", $seed), PREG_GREP_INVERT);
+    $seed = implode("\n", $seedLines);
     foreach (array_filter(array_map('trim', preg_split('/;\s*\n/', $seed))) as $stmt) {
         if ($stmt === '' || strpos($stmt, '--') === 0) { continue; }
         $pdo->exec($stmt);
