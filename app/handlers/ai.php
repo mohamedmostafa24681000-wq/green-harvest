@@ -42,36 +42,79 @@ function gh_gemini_call(array $input, $systemInstruction = '', $maxTokens = 1200
         return ['ok' => false, 'status' => 0, 'error' => 'not_configured', 'text' => ''];
     }
 
-    // الموديل الأساسي ممكن يرجع 503 وقت الزحمة. بنجرّب موديلات بديلة قبل ما نقول للسيرفر لأ.
-    $models = array_values(array_unique(array_filter(array_merge(
-        [$svc['model']],
-        (array) gh_config('services.gemini.fallback_models', [])
-    ))));
-    // وقت السيرفر لازم يسمح بمحاولة أكتر من موديل قبل ما PHP يقطع الطلب.
-    @set_time_limit(max(30, (int) gh_config('services.gemini.timeout_seconds', 20) * (count($models) + 1)));
+    // سلسلة قصيرة: كل موديل بيتجرّب بس لما اللي قبله يرجع 429 (الحصة اليومية خلصت)
+    // أو 5xx. مفيش تجربة موديلات على حساب سرعة الرد.
+    $models = gh_gemini_models($svc);
+    $timeout = max(10, (int) gh_config('services.gemini.timeout_seconds', 60));
+    // سقف إجمالي للطلب كله، عشان العميل ما يستناش دقيقة كاملة لو كل الموديلات مزنوقة.
+    $budget = max($timeout, (int) gh_config('services.gemini.total_budget_seconds', 100));
+    @set_time_limit($budget + 20);
+    $deadline = microtime(true) + $budget;
+
     $last = ['ok' => false, 'status' => 0, 'error' => 'no_model', 'text' => ''];
     foreach ($models as $m) {
-        $res = gh_gemini_call_model($m, $input, $systemInstruction, $maxTokens, $temperature);
-        if ($res['ok']) {
+        $attempt = 0;
+        while (true) {
+            $attempt++;
+            $remaining = (int) floor($deadline - microtime(true));
+            if ($remaining < 5) {
+                return $last;
+            }
+            $res = gh_gemini_call_model($m, $input, $systemInstruction, $maxTokens, $temperature, min($timeout, $remaining));
+            if ($res['ok']) {
+                return $res;
+            }
+            $last = $res;
+            // الحصة أو السيرفر: الموديل ده مش هينفع دلوقتي، نروح للي بعده على طول.
+            if (gh_gemini_switch_model($res)) {
+                gh_log('gemini_model_fallback', $m . ' -> ' . $res['error']);
+                continue 2;
+            }
+            // timeout أو مشكلة شبكة: محاولة تانية لنفس الموديل، و بعدها ننقل.
+            if ((int) $res['status'] === 0 && $attempt < 2) {
+                gh_log('gemini_retry', $m . ' -> ' . $res['error']);
+                usleep(1200000);
+                continue;
+            }
+            // خطأ في الطلب نفسه (400/404): مفيش فايدة من التكرار أو من موديل تاني.
             return $res;
         }
-        $last = $res;
-        // status 0 = مفيش رد خالص (timeout أو مشكلة شبكة): برضه بنجرّب الموديل اللي بعده،
-        // لأن موديل مزنوق بيسيب الاتصال معلّق بدل ما يرجّع 503.
-        $retryable = ($res['status'] >= 500) || $res['status'] === 429 || $res['status'] === 0
-            || stripos((string) $res['error'], 'high demand') !== false
-            || stripos((string) $res['error'], 'overloaded') !== false
-            || stripos((string) $res['error'], 'timeout') !== false;
-        if (!$retryable) {
-            return $res;
-        }
-        gh_log('gemini_model_fallback', $m . ' -> ' . $res['error']);
     }
     return $last;
 }
 
+/** الموديلات اللي ممكن نستخدمها، بترتيب السرعة المقاسة. 3 بالكتير. */
+function gh_gemini_models(array $svc)
+{
+    $list = array_merge([$svc['model']], (array) gh_config('services.gemini.fallback_models', []));
+    $clean = [];
+    foreach ($list as $m) {
+        $m = trim((string) $m);
+        if ($m !== '' && !in_array($m, $clean, true)) {
+            $clean[] = $m;
+        }
+    }
+    return array_slice($clean, 0, 3);
+}
+
+/** هل نجرّب الموديل اللي بعده؟ حصة خلصت (429) أو سيرفر واقع (5xx). */
+function gh_gemini_switch_model(array $res)
+{
+    $status = (int) $res['status'];
+    if ($status === 429 || $status >= 500) {
+        return true;
+    }
+    $err = strtolower((string) $res['error']);
+    foreach (['high demand', 'overloaded', 'rate limit'] as $needle) {
+        if (strpos($err, $needle) !== false) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** نداء لموديل واحد محدد. */
-function gh_gemini_call_model($model, array $input, $systemInstruction, $maxTokens, $temperature)
+function gh_gemini_call_model($model, array $input, $systemInstruction, $maxTokens, $temperature, $timeout = null)
 {
     $svc = gh_service_gemini();
     // الـinput في الـInteractions API عبارة عن step_list مش turns:
@@ -86,13 +129,20 @@ function gh_gemini_call_model($model, array $input, $systemInstruction, $maxToke
     }
     $steps = $alreadySteps ? array_values($input) : [['type' => 'user_input', 'content' => array_values($input)]];
 
+    $gen = [
+        'temperature'       => $temperature,
+        'max_output_tokens' => $maxTokens,
+    ];
+    // التفكير الداخلي هو أغلب الوقت: 552 توكن تفكير مقابل 131 توكن رد.
+    // minimal بيوقّفه، فالرد بينزل من ~20 ثانية لـ~2-5 ثواني بنفس الجودة الظاهرة.
+    $thinking = trim((string) gh_config('services.gemini.thinking_level', 'minimal'));
+    if ($thinking !== '') {
+        $gen['thinking_level'] = $thinking;
+    }
     $body = [
         'model'              => $model,
         'input'              => $steps,
-        'generation_config'  => [
-            'temperature'       => $temperature,
-            'max_output_tokens' => $maxTokens,
-        ],
+        'generation_config'  => $gen,
     ];
     if ($systemInstruction !== '') {
         $body['system_instruction'] = $systemInstruction;
@@ -109,7 +159,7 @@ function gh_gemini_call_model($model, array $input, $systemInstruction, $maxToke
         ],
         CURLOPT_RETURNTRANSFER => true,
         // لكل موديل: لو الأساسي مزنوق، نجرّب البديل بدل ما نعلّق المستخدم للأبد.
-        CURLOPT_TIMEOUT        => (int) gh_config('services.gemini.timeout_seconds', 20),
+        CURLOPT_TIMEOUT        => (int) ($timeout !== null ? $timeout : gh_config('services.gemini.timeout_seconds', 60)),
         CURLOPT_SSL_VERIFYPEER => true,
     ]);
     $raw = curl_exec($ch);
@@ -287,14 +337,17 @@ function gh_ai_diagnose()
     $res = gh_gemini_call([
         ['type' => 'text', 'text' => $prompt],
         ['type' => 'image', 'data' => $b64, 'mime_type' => 'image/jpeg'],
-    ], $system, 1200, 0.3);
+    ], $system, 900, 0.3);
 
     if (!$res['ok']) {
         @unlink($file['path']);
+        $quota = (int) $res['status'] === 429;
         gh_fail(
             'upstream_error',
-            'خدمة التحليل مش راجعة دلوقتي. جرّب تاني بعد شوية.',
-            'AI provider error',
+            $quota
+                ? 'التحليل وصل لحد الاستخدام المجاني النهارده. جرّب تاني بعد ما الحد يتجدد.'
+                : 'خدمة التحليل مش راجعة دلوقتي. جرّب تاني بعد شوية.',
+            $quota ? 'Daily AI quota reached' : 'AI provider error',
             502,
             gh_debug() ? ['debug' => $res['error']] : []
         );
@@ -353,9 +406,9 @@ function gh_ai_chat()
         $sessionId = 'sess-' . bin2hex(random_bytes(8));
     }
 
-    // آخر 8 رسايل كسياق
+    // آخر 4 رسايل بس كسياق: كل رسالة زيادة بتطوّل الطلب من غير فايدة.
     $history = gh_all(
-        'SELECT role, content FROM chat_messages WHERE session_id = ? ORDER BY id DESC LIMIT 8',
+        'SELECT role, content FROM chat_messages WHERE session_id = ? ORDER BY id DESC LIMIT 4',
         [$sessionId]
     );
     $history = array_reverse($history);
@@ -365,10 +418,9 @@ function gh_ai_chat()
         $transcript .= $who . ': ' . $h['content'] . "\n";
     }
 
-    $system = 'أنت مساعد منصة Green Harvest للفلاح المصري. بتتكلم عربي مصري بسيط و واضح. '
-        . 'بتساعد في المحاصيل و الري و التسميد و الآفات و بيع المحصول و التبرع بالفائض. '
-        . 'ما تديش جرعات مبيدات محددة؛ انصح بمراجعة مهندس زراعي. لو السؤال مش زراعي، رجّعه بلطف للموضوع. '
-        . 'خليك مختصر: 3-6 جمل.';
+    // برومبت قصير عن قصد: كل كلمة زيادة في السياق بتتكرر على كل رسالة.
+    $system = 'مساعد Green Harvest للفلاح المصري: عربي مصري بسيط، 3-6 جمل، '
+        . 'نصايح آمنة من غير جرعات مبيدات، ورجّع أي سؤال مش زراعي للموضوع بهدوء.';
 
     $input = [];
     if ($transcript !== '') {
@@ -376,12 +428,16 @@ function gh_ai_chat()
     }
     $input[] = ['type' => 'text', 'text' => $message];
 
-    $res = gh_gemini_call($input, $system, 800, 0.6);
+    $res = gh_gemini_call($input, $system, 600, 0.6);
     if (!$res['ok']) {
+        // لو السبب إن حد الاستخدام المجاني اليومي خلص، نقولها بصراحة بدل 502 مبهم.
+        $quota = (int) $res['status'] === 429;
         gh_fail(
             'upstream_error',
-            'المساعد مش راجعة دلوقتي. جرّب تاني بعد شوية.',
-            'AI provider error',
+            $quota
+                ? 'المساعد وصل لحد الرسايل المجانية النهارده. جرّب تاني بعد ما الحد يتجدد.'
+                : 'المساعد مش راجعة دلوقتي. جرّب تاني بعد شوية.',
+            $quota ? 'Daily AI quota reached' : 'AI provider error',
             502,
             gh_debug() ? ['debug' => $res['error']] : []
         );
