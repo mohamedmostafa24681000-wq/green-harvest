@@ -20,16 +20,79 @@ function gh_service_weather()
     return ['configured' => true, 'provider' => 'open-meteo'];
 }
 
+/**
+ * هل القناة دي فعلاً قادرة تبعت كود دلوقتي؟ (مش مجرد "مفعّلة" في الإعدادات)
+ * الهدف: مفيش زرار في الواجهة بيوعد بحاجة السيرفر مش قادر يعملها.
+ */
+function gh_otp_email_deliverable()
+{
+    $cfg = gh_config('services.otp.email');
+    if (empty($cfg['enabled'])) {
+        return false;
+    }
+    $from = isset($cfg['from']) ? trim((string) $cfg['from']) : '';
+    if ($from === '') {
+        return false;
+    }
+    $provider = isset($cfg['provider']) ? strtolower(trim((string) $cfg['provider'])) : '';
+    if ($provider === 'brevo' || $provider === 'resend') {
+        return !empty($cfg['api_key']);
+    }
+    if ($provider === 'smtp') {
+        $smtp = (isset($cfg['smtp']) && is_array($cfg['smtp'])) ? $cfg['smtp'] : [];
+        return !empty($smtp['host']) && !empty($smtp['user']) && !empty($smtp['pass']);
+    }
+    // mail() مش متاحة على الاستضافة السحابية، فمفيش provider = مفيش إرسال
+    return false;
+}
+
+function gh_otp_whatsapp_deliverable()
+{
+    $cfg = gh_config('services.otp.whatsapp');
+    return !empty($cfg['enabled'])
+        && !empty($cfg['phone_number_id'])
+        && !empty($cfg['token'])
+        && !empty($cfg['template']); // من غير قالب authentication الرسالة مش هتتقبل
+}
+
+function gh_otp_sms_deliverable()
+{
+    $cfg = gh_config('services.otp.sms');
+    return !empty($cfg['enabled']) && !empty($cfg['provider']) && !empty($cfg['api_key']);
+}
+
+function gh_otp_channel_deliverable($channel)
+{
+    switch ((string) $channel) {
+        case 'email':
+            return gh_otp_email_deliverable();
+        case 'whatsapp':
+            return gh_otp_whatsapp_deliverable();
+        case 'sms':
+            return gh_otp_sms_deliverable();
+        case 'dev':
+            return gh_env() === 'development';
+    }
+    return false;
+}
+
+function gh_otp_any_deliverable()
+{
+    foreach (['email', 'whatsapp', 'sms', 'dev'] as $ch) {
+        if (gh_otp_channel_deliverable($ch)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function gh_service_otp()
 {
-    $cfg = gh_config('services.otp');
     $channels = [];
     foreach (['sms', 'email', 'whatsapp', 'dev'] as $ch) {
-        $channels[$ch] = (bool) (isset($cfg[$ch]['enabled']) ? $cfg[$ch]['enabled'] : false);
+        $channels[$ch] = gh_otp_channel_deliverable($ch);
     }
-    if (gh_env() !== 'development') {
-        $channels['dev'] = false;
-    }
+    $cfg = gh_config('services.otp');
     $default = (string) (isset($cfg['default_channel']) ? $cfg['default_channel'] : 'email');
     $available = array_keys(array_filter($channels));
     if (!in_array($default, $available, true)) {

@@ -69,9 +69,27 @@ return [
             // القناة الافتراضية: email | sms | whatsapp | dev
             'default_channel' => 'email',
             'sms'    => ['enabled' => false, 'provider' => '', 'api_key' => '', 'sender' => ''],
-            'email'  => ['enabled' => true,  'from' => 'no-reply@example.com', 'from_name' => 'Green Harvest'],
-            // WhatsApp Cloud API (Meta) - يحتاج حساب أعمال و رقم مرسل
-            'whatsapp' => ['enabled' => false, 'phone_number_id' => '', 'token' => ''],
+            // email: لازم مزود إرسال حقيقي. mail() بتاعة PHP مش بتشتغل على الاستضافة السحابية.
+            // provider: brevo | resend | smtp  (فاضي = مفيش إرسال، و الكود مش بيحاول)
+            'email'  => [
+                'enabled'   => true,
+                'provider'  => '',
+                'api_key'   => '',
+                'from'      => 'no-reply@example.com',
+                'from_name' => 'Green Harvest',
+                // smtp: أي مزود SMTP، مثل Gmail (smtp.gmail.com:587 مع App Password)
+                'smtp'      => ['host' => '', 'port' => 587, 'user' => '', 'pass' => '', 'secure' => 'tls'],
+            ],
+            // WhatsApp Cloud API (Meta) - يحتاج حساب أعمال و رقم مرسل.
+            // أي رسالة بيبدأها البزنس (زي كود التحقق) لازم تكون template معتمد من نوع authentication،
+            // مش رسالة نصية عادية. من غير template القناة دي مش بتتبعت خالص.
+            'whatsapp' => [
+                'enabled'         => false,
+                'phone_number_id' => '',
+                'token'           => '',
+                'template'        => '',   // اسم قالب authentication المعتمد
+                'template_lang'   => 'ar', // كود لغة القالب
+            ],
             // dev: يكتب الكود في storage/logs/otp.log - للتجربة المحلية فقط
             'dev'    => ['enabled' => false],
         ],

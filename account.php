@@ -12,12 +12,17 @@ if (!$u) {
  <div class="panel reveal">
   <h3><?= his_icon('user', 20) ?> بياناتي</h3>
   <div class="list-row"><div><b id="accName">—</b><div class="muted" id="accPhone">—</div></div><span class="pill" id="accRole">—</span></div>
-  <div class="list-row"><div><b data-ar="حالة الرقم" data-en="Phone status">حالة الرقم</b><div class="muted" id="accVerified">—</div></div><button class="btn-sm" id="accVerifyBtn">أكّد رقمك</button></div>
-  <div id="otpBox" style="display:none;margin-top:12px">
+   <?php if (gh_otp_any_deliverable()): ?>
+ <div class="list-row"><div><b data-ar="حالة الرقم" data-en="Phone status">حالة الرقم</b><div class="muted" id="accVerified">—</div></div><button class="btn-sm" id="accVerifyBtn">أكّد رقمك</button></div>
+<div id="otpBox" style="display:none;margin-top:12px">
    <label data-ar="كود التحقق" data-en="Verification code">كود التحقق</label><input id="otpCode" inputmode="numeric" placeholder="6 أرقام">
    <div class="actions"><button class="btn-sm" id="otpVerifyBtn">تأكيد</button><button class="btn-sm ghost" id="otpSendBtn">ابعت الكود</button></div>
    <div class="hint" id="otpHint"></div>
   </div>
+  <?php else: ?>
+  <div class="list-row"><div><b data-ar="حالة الرقم" data-en="Phone status">حالة الرقم</b><div class="muted" id="accVerified">—</div></div></div>
+  <div class="hint" style="margin-top:8px" data-ar="تأكيد الرقم مش متاح دلوقتي: مفيش خدمة إرسال أكواد مربوطة بالسيرفر." data-en="Phone confirmation is not available yet: no code-delivery service is connected.">تأكيد الرقم مش متاح دلوقتي: مفيش خدمة إرسال أكواد مربوطة بالسيرفر.</div>
+  <?php endif; ?>
   <div class="actions" style="margin-top:14px"><button class="outline" id="logoutBtn">خروج</button></div>
  </div>
  <div class="panel reveal">

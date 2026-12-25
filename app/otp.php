@@ -96,12 +96,30 @@ function gh_otp_deliver($user, $channel, $code, $purpose)
             if (empty($cfg['phone_number_id']) || empty($cfg['token'])) {
                 return ['sent' => false, 'reason' => 'not_configured', 'message' => 'واتساب مش مربوط لسه.'];
             }
+            // رسالة بيبدأها البزنس (زي كود التحقق) لازم تكون template معتمد من نوع authentication.
+            // الرسالة النصية العادية مسموحة بس جوه نافذة 24 ساعة بعد ما العميل يراسلنا،
+            // فمن غير قالب معتمد مفيش فايدة من محاولة الإرسال.
+            $template = isset($cfg['template']) ? trim((string) $cfg['template']) : '';
+            if ($template === '') {
+                return ['sent' => false, 'reason' => 'not_configured', 'message' => 'قالب رسالة التحقق على واتساب مش مضبوط.'];
+            }
+            $lang = isset($cfg['template_lang']) ? trim((string) $cfg['template_lang']) : 'ar';
+            if ($lang === '') {
+                $lang = 'ar';
+            }
             $url = 'https://graph.facebook.com/v21.0/' . rawurlencode($cfg['phone_number_id']) . '/messages';
             $payload = [
                 'messaging_product' => 'whatsapp',
                 'to'                => gh_phone_e164((string) $user['phone']),
-                'type'              => 'text',
-                'text'              => ['body' => "كود التحقق بتاعك في {$site}: {$code} (صالح {$ttl} دقيقة)"],
+                'type'              => 'template',
+                'template'          => [
+                    'name'       => $template,
+                    'language'   => ['code' => $lang],
+                    'components' => [[
+                        'type'       => 'body',
+                        'parameters' => [['type' => 'text', 'text' => (string) $code]],
+                    ]],
+                ],
             ];
             $res = gh_http_post_json($url, $payload, ['Authorization: Bearer ' . $cfg['token']]);
             return $res['ok']
@@ -195,11 +213,152 @@ function gh_mail_send($to, $subject, $body)
         return (bool) $res['ok'];
     }
 
+    if ($provider === 'smtp') {
+        return gh_mail_send_smtp($to, $subject, $body);
+    }
+
     if (!function_exists('mail')) {
         return false;
     }
     $headers = "From: {$fromName} <{$from}>\r\nContent-Type: text/plain; charset=UTF-8\r\n";
     return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+}
+
+/**
+ * إرسال إيميل عبر SMTP مباشر (مثال: Gmail على smtp.gmail.com:587 مع App Password).
+ * بنكتب بروتوكول SMTP بنفسنا عشان مفيش مكتبة خارجية على السيرفر.
+ * بيرجع true لو السيرفر قبل الرسالة.
+ */
+function gh_mail_send_smtp($to, $subject, $body)
+{
+    $cfg = gh_config('services.otp.email');
+    $smtp = (isset($cfg['smtp']) && is_array($cfg['smtp'])) ? $cfg['smtp'] : [];
+    $host = isset($smtp['host']) ? trim((string) $smtp['host']) : '';
+    $port = isset($smtp['port']) ? (int) $smtp['port'] : 587;
+    $user = isset($smtp['user']) ? (string) $smtp['user'] : '';
+    $pass = isset($smtp['pass']) ? (string) $smtp['pass'] : '';
+    $secure = isset($smtp['secure']) ? strtolower(trim((string) $smtp['secure'])) : 'tls';
+    $from = isset($cfg['from']) ? trim((string) $cfg['from']) : '';
+    $fromName = isset($cfg['from_name']) ? (string) $cfg['from_name'] : 'Green Harvest';
+
+    if ($host === '' || $user === '' || $pass === '' || $from === '') {
+        return false;
+    }
+    if ($port <= 0) {
+        $port = $secure === 'ssl' ? 465 : 587;
+    }
+
+    $timeout = 20;
+    $remote = ($secure === 'ssl' ? 'ssl://' : '') . $host . ':' . $port;
+    $fp = @stream_socket_client($remote, $errno, $errstr, $timeout);
+    if (!$fp) {
+        gh_log('smtp_connect_failed', $host . ':' . $port . ' ' . (string) $errstr);
+        return false;
+    }
+    stream_set_timeout($fp, $timeout);
+
+    $readReply = function () use ($fp) {
+        $out = '';
+        while (($line = fgets($fp, 2048)) !== false) {
+            $out .= $line;
+            if (strlen($line) < 4 || substr($line, 3, 1) !== '-') {
+                break;
+            }
+        }
+        return $out;
+    };
+    // يبعت أمر (أو يقرأ رد لو النص فاضي) و يرجع كود الرد
+    $step = function ($text) use ($fp, $readReply) {
+        if ($text !== '') {
+            fwrite($fp, $text . "\r\n");
+        }
+        $reply = $readReply();
+        $code = (int) substr(trim($reply), 0, 3);
+        return [$code, $reply];
+    };
+
+    $fail = function ($where, $reply) use ($fp) {
+        @fclose($fp);
+        gh_log('smtp_failed', $where . ' ' . substr((string) $reply, 0, 200));
+        return false;
+    };
+
+    list($code, $reply) = $step('');
+    if ($code !== 220) {
+        return $fail('banner', $reply);
+    }
+
+    $hello = 'EHLO ' . (gethostname() ?: 'localhost');
+    list($code, $reply) = $step($hello);
+    if ($code !== 250) {
+        list($code, $reply) = $step('HELO ' . (gethostname() ?: 'localhost'));
+        if ($code !== 250) {
+            return $fail('helo', $reply);
+        }
+    }
+
+    if ($secure === 'tls') {
+        list($code, $reply) = $step('STARTTLS');
+        if ($code !== 220) {
+            return $fail('starttls', $reply);
+        }
+        $crypto = STREAM_CRYPTO_METHOD_TLS_CLIENT;
+        if (defined('STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT')) {
+            $crypto |= STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
+        }
+        if (!@stream_socket_enable_crypto($fp, true, $crypto)) {
+            return $fail('crypto', '');
+        }
+        list($code, $reply) = $step($hello);
+        if ($code !== 250) {
+            return $fail('ehlo-after-tls', $reply);
+        }
+    }
+
+    list($code, $reply) = $step('AUTH LOGIN');
+    if ($code !== 334) {
+        return $fail('auth-login', $reply);
+    }
+    list($code, $reply) = $step(base64_encode($user));
+    if ($code !== 334) {
+        return $fail('auth-user', $reply);
+    }
+    list($code, $reply) = $step(base64_encode($pass));
+    if ($code !== 235) {
+        return $fail('auth-pass', $reply);
+    }
+
+    list($code, $reply) = $step('MAIL FROM:<' . $from . '>');
+    if ($code !== 250) {
+        return $fail('mail-from', $reply);
+    }
+    list($code, $reply) = $step('RCPT TO:<' . $to . '>');
+    if ($code !== 250 && $code !== 251) {
+        return $fail('rcpt-to', $reply);
+    }
+    list($code, $reply) = $step('DATA');
+    if ($code !== 354) {
+        return $fail('data', $reply);
+    }
+
+    $headers = 'From: =?UTF-8?B?' . base64_encode($fromName) . '?= <' . $from . ">\r\n"
+        . 'To: <' . $to . ">\r\n"
+        . 'Subject: =?UTF-8?B?' . base64_encode((string) $subject) . "?=\r\n"
+        . 'MIME-Version: 1.0' . "\r\n"
+        . 'Content-Type: text/plain; charset=UTF-8' . "\r\n"
+        . 'Content-Transfer-Encoding: base64' . "\r\n"
+        . 'Date: ' . date('r') . "\r\n";
+    $message = $headers . "\r\n" . chunk_split(base64_encode((string) $body), 76, "\r\n");
+    fwrite($fp, $message . "\r\n.\r\n");
+
+    list($code, $reply) = $step('');
+    $accepted = ($code === 250);
+    $step('QUIT');
+    @fclose($fp);
+    if (!$accepted) {
+        gh_log('smtp_failed', 'send ' . substr((string) $reply, 0, 200));
+    }
+    return $accepted;
 }
 
 /** POST JSON بسيط بـcURL. */

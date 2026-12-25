@@ -173,10 +173,18 @@
   }
 
   function sendOtp(btnId) {
-    api('auth/otp/request', { body: { channel: 'sms' } }).then(function (res) {
+    // من غير تحديد قناة: السيرفر بيختار أول قناة قادرة على الإرسال فعلاً
+    api('auth/otp/request', { body: {} }).then(function (res) {
       if (!res.ok) { toast(failMsg(res), 'err'); return; }
+      var otp = res.otp || {};
+      if (!otp.sent) {
+        // السيرفر مردش إنه بعت الكود: مينفعش نقول للمستخدم إنه اتبعت
+        toast(otp.message || 'مقدرناش نبعت الكود دلوقتي.', 'err');
+        if ($('otpBox')) { $('otpBox').style.display = 'none'; }
+        return;
+      }
       toast('تم إرسال الكود');
-      if (res.otp && res.otp.dev_code) { toast('كود التجربة: ' + res.otp.dev_code); }
+      if (otp.dev_code) { toast('كود التجربة: ' + otp.dev_code); }
     });
   }
 

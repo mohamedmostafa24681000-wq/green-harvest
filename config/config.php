@@ -59,6 +59,20 @@ if ($env('MAIL_API_KEY') !== null) { $cfg['services']['otp']['email']['api_key']
 if ($env('MAIL_FROM') !== null) { $cfg['services']['otp']['email']['from'] = $env('MAIL_FROM'); }
 if ($env('MAIL_FROM_NAME') !== null) { $cfg['services']['otp']['email']['from_name'] = $env('MAIL_FROM_NAME'); }
 if ($env('OTP_EMAIL_ENABLED') !== null) { $cfg['services']['otp']['email']['enabled'] = $env('OTP_EMAIL_ENABLED') === '1'; }
+if ($env('MAIL_SMTP_HOST') !== null) { $cfg['services']['otp']['email']['smtp']['host'] = $env('MAIL_SMTP_HOST'); }
+if ($env('MAIL_SMTP_PORT') !== null) { $cfg['services']['otp']['email']['smtp']['port'] = (int) $env('MAIL_SMTP_PORT'); }
+if ($env('MAIL_SMTP_USER') !== null) { $cfg['services']['otp']['email']['smtp']['user'] = $env('MAIL_SMTP_USER'); }
+if ($env('MAIL_SMTP_PASS') !== null) { $cfg['services']['otp']['email']['smtp']['pass'] = $env('MAIL_SMTP_PASS'); }
+if ($env('MAIL_SMTP_SECURE') !== null) { $cfg['services']['otp']['email']['smtp']['secure'] = $env('MAIL_SMTP_SECURE'); }
+if ($env('WHATSAPP_TEMPLATE') !== null) { $cfg['services']['otp']['whatsapp']['template'] = $env('WHATSAPP_TEMPLATE'); }
+if ($env('WHATSAPP_TEMPLATE_LANG') !== null) { $cfg['services']['otp']['whatsapp']['template_lang'] = $env('WHATSAPP_TEMPLATE_LANG'); }
+if ($env('OTP_WHATSAPP_ENABLED') !== null) { $cfg['services']['otp']['whatsapp']['enabled'] = $env('OTP_WHATSAPP_ENABLED') === '1'; }
+if ($env('WHATSAPP_PHONE_NUMBER_ID') !== null) { $cfg['services']['otp']['whatsapp']['phone_number_id'] = $env('WHATSAPP_PHONE_NUMBER_ID'); }
+if ($env('WHATSAPP_TOKEN') !== null) { $cfg['services']['otp']['whatsapp']['token'] = $env('WHATSAPP_TOKEN'); }
+if ($env('OTP_SMS_ENABLED') !== null) { $cfg['services']['otp']['sms']['enabled'] = $env('OTP_SMS_ENABLED') === '1'; }
+if ($env('SMS_PROVIDER') !== null) { $cfg['services']['otp']['sms']['provider'] = $env('SMS_PROVIDER'); }
+if ($env('SMS_API_KEY') !== null) { $cfg['services']['otp']['sms']['api_key'] = $env('SMS_API_KEY'); }
+if ($env('SMS_SENDER') !== null) { $cfg['services']['otp']['sms']['sender'] = $env('SMS_SENDER'); }
 
 // مفتاح مؤقت للتجربة: 0 = يسمح للنشر والطلب من غير تأكيد رقم. الافتراضي 1 (آمن).
 if ($env('REQUIRE_PHONE_VERIFIED') !== null) { $cfg['security']['require_phone_verified'] = $env('REQUIRE_PHONE_VERIFIED') === '1'; }

@@ -114,7 +114,9 @@ function gh_page_start($title, $active)
     <?php endforeach; ?>
   </nav>
   <div class="navtools">
+    <?php if (gh_otp_any_deliverable()): ?>
     <span class="verify-chip" id="verifyChip" data-ar="أكّد رقمك" data-en="Verify phone">أكّد رقمك</span>
+    <?php endif; ?>
     <button class="langbtn" id="langBtn">EN</button>
     <button class="iconbtn" id="voiceCmdBtn" aria-label="تحكم صوتي" title="تحكم صوتي"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span></button>
     <button class="iconbtn" id="themeBtn" aria-label="theme" title="الوضع الليلي"><span class="licon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg></span></button>
