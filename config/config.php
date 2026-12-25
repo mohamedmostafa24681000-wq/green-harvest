@@ -51,6 +51,8 @@ if ($env('OWNER_PHONE') !== null) { $cfg['owner']['phone'] = trim((string) $env(
 
 if ($env('GEMINI_API_KEY') !== null) { $cfg['services']['gemini']['api_key'] = $env('GEMINI_API_KEY'); }
 if ($env('GEMINI_MODEL') !== null) { $cfg['services']['gemini']['model'] = $env('GEMINI_MODEL'); }
+if ($env('GEMINI_API_REVISION') !== null) { $cfg['services']['gemini']['api_revision'] = $env('GEMINI_API_REVISION'); }
+if ($env('GEMINI_TIMEOUT_SECONDS') !== null) { $cfg['services']['gemini']['timeout_seconds'] = (int) $env('GEMINI_TIMEOUT_SECONDS'); }
 if ($env('OPENWEATHER_API_KEY') !== null) { $cfg['services']['openweather']['api_key'] = $env('OPENWEATHER_API_KEY'); }
 
 if ($env('OTP_CHANNEL') !== null) { $cfg['services']['otp']['default_channel'] = $env('OTP_CHANNEL'); }

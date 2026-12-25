@@ -22,6 +22,16 @@ function gh_gemini_endpoint()
 }
 
 /**
+ * إصدار الـInteractions API. من غيره الـendpoint بيرفض شكل الـinput القديم
+ * و يرجّع 400: "use step_list input format instead of turn_list".
+ */
+function gh_gemini_api_revision()
+{
+    $rev = trim((string) gh_config('services.gemini.api_revision', '2026-05-20'));
+    return $rev !== '' ? $rev : '2026-05-20';
+}
+
+/**
  * نداء واحد لـGemini Interactions API.
  * بيرجّع ['ok'=>bool,'text'=>string,'status'=>int,'error'=>string]
  */
@@ -37,6 +47,8 @@ function gh_gemini_call(array $input, $systemInstruction = '', $maxTokens = 1200
         [$svc['model']],
         (array) gh_config('services.gemini.fallback_models', [])
     ))));
+    // وقت السيرفر لازم يسمح بمحاولة أكتر من موديل قبل ما PHP يقطع الطلب.
+    @set_time_limit(max(30, (int) gh_config('services.gemini.timeout_seconds', 20) * (count($models) + 1)));
     $last = ['ok' => false, 'status' => 0, 'error' => 'no_model', 'text' => ''];
     foreach ($models as $m) {
         $res = gh_gemini_call_model($m, $input, $systemInstruction, $maxTokens, $temperature);
@@ -59,9 +71,21 @@ function gh_gemini_call(array $input, $systemInstruction = '', $maxTokens = 1200
 function gh_gemini_call_model($model, array $input, $systemInstruction, $maxTokens, $temperature)
 {
     $svc = gh_service_gemini();
+    // الـinput في الـInteractions API عبارة عن step_list مش turns:
+    // كل اللي بيستدعي gh_gemini_call() بيبعت content parts، فبنلفّها في step واحد نوعه user_input.
+    $stepTypes = ['user_input', 'model_output', 'function_call', 'function_result', 'thought'];
+    $alreadySteps = false;
+    foreach ($input as $item) {
+        if (is_array($item) && isset($item['type']) && in_array($item['type'], $stepTypes, true)) {
+            $alreadySteps = true;
+            break;
+        }
+    }
+    $steps = $alreadySteps ? array_values($input) : [['type' => 'user_input', 'content' => array_values($input)]];
+
     $body = [
         'model'              => $model,
-        'input'              => $input,
+        'input'              => $steps,
         'generation_config'  => [
             'temperature'       => $temperature,
             'max_output_tokens' => $maxTokens,
@@ -77,11 +101,12 @@ function gh_gemini_call_model($model, array $input, $systemInstruction, $maxToke
         CURLOPT_POSTFIELDS     => json_encode($body, JSON_UNESCAPED_UNICODE),
         CURLOPT_HTTPHEADER     => [
             'Content-Type: application/json',
+            'Api-Revision: ' . gh_gemini_api_revision(),
             'x-goog-api-key: ' . trim((string) gh_config('services.gemini.api_key', '')),
         ],
         CURLOPT_RETURNTRANSFER => true,
-        // 18 ثانية لكل موديل: لو الأساسي مزنوق، نجرّب البديل بسرعة بدل ما نعلّق المستخدم.
-        CURLOPT_TIMEOUT        => 18,
+        // لكل موديل: لو الأساسي مزنوق، نجرّب البديل بدل ما نعلّق المستخدم للأبد.
+        CURLOPT_TIMEOUT        => (int) gh_config('services.gemini.timeout_seconds', 20),
         CURLOPT_SSL_VERIFYPEER => true,
     ]);
     $raw = curl_exec($ch);
