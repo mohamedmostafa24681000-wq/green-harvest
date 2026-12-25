@@ -56,9 +56,12 @@ function gh_gemini_call(array $input, $systemInstruction = '', $maxTokens = 1200
             return $res;
         }
         $last = $res;
-        $retryable = ($res['status'] >= 500) || $res['status'] === 429
+        // status 0 = مفيش رد خالص (timeout أو مشكلة شبكة): برضه بنجرّب الموديل اللي بعده،
+        // لأن موديل مزنوق بيسيب الاتصال معلّق بدل ما يرجّع 503.
+        $retryable = ($res['status'] >= 500) || $res['status'] === 429 || $res['status'] === 0
             || stripos((string) $res['error'], 'high demand') !== false
-            || stripos((string) $res['error'], 'overloaded') !== false;
+            || stripos((string) $res['error'], 'overloaded') !== false
+            || stripos((string) $res['error'], 'timeout') !== false;
         if (!$retryable) {
             return $res;
         }
