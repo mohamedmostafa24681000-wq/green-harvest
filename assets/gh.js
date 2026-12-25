@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { user: null, lang: localStorage.getItem('gh_lang') || 'ar', meta: null, listings: [], page: document.body.dataset.page || '' };
+  var state = { user: null, lang: localStorage.getItem('gh_lang') || 'ar', meta: null, listings: [], following: [], onlyFollowed: false, page: document.body.dataset.page || '' };
   var GOVS = ['القاهرة','الجيزة','الدقهلية','الغربية','الشرقية','البحيرة','المنوفية','أسيوط','سوهاج','الفيوم','بني سويف','الإسكندرية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','مطروح','البحر الأحمر','الوادي الجديد','قنا','الأقصر','أسوان','المنيا'];
 
   function toast(msg, kind) {
@@ -106,7 +106,12 @@
       state.user = res && res.user ? res.user : null;
       var btn = $('authBtn');
       if (btn) {
-        if (state.user) { btn.textContent = state.user.name; btn.setAttribute('href', 'account.php'); }
+        if (state.user) {
+          var first = String(state.user.name || '').trim().split(/\s+/)[0] || 'حسابي';
+          btn.textContent = first;
+          btn.setAttribute('href', 'account.php');
+          btn.title = state.user.name;
+        }
         else {
           var narrow = window.innerWidth < 560;
           btn.textContent = state.lang === 'en' ? (narrow ? 'Login' : 'Login / Sign up') : (narrow ? 'دخول' : 'دخول / حساب جديد');
@@ -303,10 +308,47 @@
     });
   }
 
+  /* ---------- متابعة المحصول ---------- */
+  function canFollow() {
+    return state.user && state.user.role === 'buyer';
+  }
+  function loadFollowing() {
+    if (!canFollow()) { state.following = []; return Promise.resolve(); }
+    return api('market/following').then(function (res) {
+      state.following = res && res.ok && res.ids ? res.ids.map(Number) : [];
+      renderMarket();
+    });
+  }
+  function isFollowed(id) { return state.following.indexOf(Number(id)) !== -1; }
+  function toggleFollow(id, btn) {
+    var on = isFollowed(id);
+    var action = on ? 'market/unfollow' : 'market/follow';
+    if (btn) { btn.disabled = true; }
+    api(action, { body: { listing_id: Number(id) } }).then(function (res) {
+      if (btn) { btn.disabled = false; }
+      if (!res || !res.ok) { toast(failMsg(res), 'err'); return; }
+      state.following = on
+        ? state.following.filter(function (x) { return Number(x) !== Number(id); })
+        : state.following.concat([Number(id)]);
+      toast(on ? 'شيلنا المحصول من متابعاتك' : 'المحصول بقى في متابعاتك ✓');
+      renderMarket();
+    });
+  }
+  function followButton(l) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'followbtn' + (isFollowed(l.id) ? ' on' : '');
+    b.setAttribute('aria-pressed', isFollowed(l.id) ? 'true' : 'false');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>' + (isFollowed(l.id) ? 'متابَع' : 'متابعة');
+    b.onclick = function (e) { e.stopPropagation(); toggleFollow(l.id, b); };
+    return b;
+  }
+
   function renderMarket() {
     var grid = $('marketGrid'); if (!grid) { return; }
     grid.innerHTML = '';
     var items = state.listings || [];
+    if (state.onlyFollowed) { items = items.filter(function (l) { return isFollowed(l.id); }); }
     var empty = $('marketEmpty'); if (empty) { empty.style.display = items.length ? 'none' : 'block'; }
     var more = $('marketMore'); if (more) { more.style.display = state.hasMore ? 'block' : 'none'; }
     items.forEach(function (l) {
@@ -344,7 +386,12 @@
       else if (!state.user) { btn.textContent = 'سجّل دخولك عشان تطلب'; btn.onclick = function () { location.href = 'login.php'; }; }
       else if (state.user.role === 'farmer' || state.user.role === 'admin') { btn.textContent = 'حساب مزارع — الشراء للمشترين'; btn.disabled = true; btn.style.opacity = '.6'; }
       else { btn.textContent = 'اطلب'; btn.onclick = function () { openOrder(l); }; }
-      body.appendChild(h); body.appendChild(meta); body.appendChild(price); body.appendChild(btn);
+      body.appendChild(h); body.appendChild(meta); body.appendChild(price);
+      var acts = document.createElement('div');
+      acts.className = 'card-actions';
+      acts.appendChild(btn);
+      if (canFollow() && !l.is_mine) { acts.appendChild(followButton(l)); }
+      body.appendChild(acts);
       card.appendChild(img); card.appendChild(body);
       grid.appendChild(card);
     });
@@ -672,6 +719,8 @@
     ['fCrop', 'fArea'].forEach(function (k) { var n = $(k); if (n) { n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { state.marketPage = 1; loadMarket(true); } }); } });
     if ($('fGov')) { $('fGov').onchange = function () { state.marketPage = 1; loadMarket(true); }; }
     if ($('moreBtn')) { $('moreBtn').onclick = function () { state.marketPage = (state.marketPage || 1) + 1; loadMarket(false); }; }
+    if ($('chipAll')) { $('chipAll').onclick = function () { state.onlyFollowed = false; $('chipAll').classList.add('on'); $('chipFollowing').classList.remove('on'); renderMarket(); }; }
+    if ($('chipFollowing')) { $('chipFollowing').onclick = function () { state.onlyFollowed = true; $('chipFollowing').classList.add('on'); $('chipAll').classList.remove('on'); renderMarket(); }; }
     if ($('orderClose')) { $('orderClose').onclick = function () { $('orderModal').classList.remove('show'); }; }
     if ($('orderCancel')) { $('orderCancel').onclick = function () { $('orderModal').classList.remove('show'); }; }
     if ($('orderSubmit')) { $('orderSubmit').onclick = submitOrder; }
@@ -700,7 +749,7 @@
 
     revealNow();
     loadMe().then(function () {
-      if (state.page === 'market.php') { state.marketPage = 1; loadMarket(true); }
+      if (state.page === 'market.php') { state.marketPage = 1; loadFollowing(); loadMarket(true); }
       if (state.page === 'orders.php') { loadOrders(); }
       if (state.page === 'charities.php') { loadCharities(); loadWeather(); }
       if (state.page === 'index.php') {

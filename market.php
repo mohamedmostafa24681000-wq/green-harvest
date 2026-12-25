@@ -12,6 +12,12 @@ his_page_hero('FARM TO MARKET', 'سوق Green Harvest', 'محاصيل معروض
   </div>
   <div class="actions"><button class="primary" id="searchBtn">بحث</button><button class="outline" id="resetBtn">إلغاء الفلتر</button></div>
  </div>
+ <?php if (his_user()): ?>
+ <div class="chiprow" id="marketChips">
+  <button class="chip on" id="chipAll">كل المحاصيل</button>
+  <button class="chip" id="chipFollowing">متابعاتي</button>
+ </div>
+ <?php endif; ?>
  <div id="marketGrid" class="grid"></div>
  <div id="marketEmpty" class="empty" style="display:none">مفيش محاصيل مطابقة للفلتر ده.</div>
  <div id="marketMore" style="text-align:center;margin-top:18px;display:none"><button class="outline" id="moreBtn">عرض المزيد</button></div>

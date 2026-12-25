@@ -12,8 +12,13 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.en{fon
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
-.panel label{display:block;font-weight:800;font-size:13px;margin-top:10px}
-.panel input,.panel select,.panel textarea{width:100%;padding:13px;border:1px solid var(--line);background:var(--surface2);border-radius:12px;margin:6px 0 10px;color:var(--text);font:inherit}
+.panel label{display:block;font-weight:800;font-size:13px;margin:14px 0 6px}
+.panel label:first-of-type{margin-top:2px}
+.panel input,.panel select,.panel textarea{width:100%;padding:13px 14px;border:1px solid var(--line);background:var(--surface2);border-radius:12px;margin:0 0 4px;color:var(--text);font:inherit}
+.panel .row{gap:12px}
+.panel .row>div{display:flex;flex-direction:column}
+.panel button.primary,.panel button.outline{margin-top:16px}
+.panel .result{margin-top:14px}
 .panel textarea{min-height:80px;resize:vertical}
 .panel .row{display:flex;gap:10px;flex-wrap:wrap}
 .panel .row>*{flex:1;min-width:140px}
@@ -134,3 +139,29 @@ main{padding-bottom:8px}
 
 .bottomnav svg{width:20px;height:20px;flex:none}
 .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* ===== متابعة المحصول (نفس لغة التصميم) ===== */
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.chip{background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:30px;padding:0 16px;font-weight:800;font-size:13px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.card-actions{display:flex;gap:8px;margin-top:10px}
+.card-actions>button{flex:1;margin-top:0}
+.followbtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:12px;font-weight:800;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:13px}
+.followbtn svg{width:16px;height:16px;flex:none}
+.followbtn.on{background:var(--surface2);color:var(--green2);border-color:var(--green2)}
+
+/* إيقاع المسافات في لوحات النشر و الطلبات و الحساب */
+.panel h3{margin:0 0 10px}
+.panel>p{margin:0 0 14px}
+.list-row{padding:16px;border-radius:16px;margin-bottom:12px}
+.list-row:last-child{margin-bottom:0}
+.list-row b{font-size:15px;line-height:1.5}
+.list-row .muted{line-height:1.8}
+.orders-list .list-row{margin-bottom:12px}
+.actions{gap:10px;margin-top:14px}
+.panel .actions:first-of-type{margin-top:0}
+#otpBox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* زرار الحساب في الشريط العلوي: اسم مختصر و مش بيزق التصميم */
+#authBtn{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 14px;min-height:44px;line-height:44px}
+@media(max-width:400px){#authBtn{max-width:88px;padding:0 10px;font-size:13px}}
