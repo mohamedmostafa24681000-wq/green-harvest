@@ -106,7 +106,7 @@ function his_start($title, $active)
   <?php if ($u): ?>
    <a class="primary" id="authBtn" href="account.php" style="text-decoration:none;display:inline-block"><?= htmlspecialchars($u['name'], ENT_QUOTES, 'UTF-8') ?></a>
   <?php else: ?>
-   <a class="primary" id="authBtn" href="login.php" data-ar="دخول / حساب جديد" data-en="Login / Sign up" style="text-decoration:none;display:inline-block">دخول / حساب جديد</a>
+   <a class="primary" id="authBtn" href="login.php" style="text-decoration:none;display:inline-block"><span class="ab-wide" data-ar="دخول / حساب جديد" data-en="Login / Sign up">دخول / حساب جديد</span><span class="ab-short" data-ar="دخول" data-en="Login">دخول</span></a>
   <?php endif; ?>
  </div>
 </div></header>

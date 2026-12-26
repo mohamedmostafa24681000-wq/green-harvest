@@ -113,8 +113,8 @@
           btn.title = state.user.name;
         }
         else {
-          var narrow = window.innerWidth < 560;
-          btn.textContent = state.lang === 'en' ? (narrow ? 'Login' : 'Login / Sign up') : (narrow ? 'دخول' : 'دخول / حساب جديد');
+          // النص نفسه بقى في الـHTML: نسخة قصيرة للموبايل و طويلة للشاشات الكبيرة،
+          // فمش محتاجين نغيّر textContent هنا (كان بيمسح الـspan لو الجافاسكريبت اتأخر).
           btn.setAttribute('href', 'login.php');
         }
       }

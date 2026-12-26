@@ -123,7 +123,7 @@ function gh_page_start($title, $active)
     <?php if ($u): ?>
       <a class="primary authbtn" id="authBtn" href="account.php"><?= htmlspecialchars($u['name'], ENT_QUOTES, 'UTF-8') ?></a>
     <?php else: ?>
-      <a class="primary authbtn" id="authBtn" href="login.php" data-ar="دخول / حساب جديد" data-en="Login / Sign up">دخول / حساب جديد</a>
+      <a class="primary authbtn" id="authBtn" href="login.php"><span class="ab-wide" data-ar="دخول / حساب جديد" data-en="Login / Sign up">دخول / حساب جديد</span><span class="ab-short" data-ar="دخول" data-en="Login">دخول</span></a>
     <?php endif; ?>
   </div>
 </div></header>

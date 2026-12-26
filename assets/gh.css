@@ -165,3 +165,7 @@ main{padding-bottom:8px}
 /* زرار الحساب في الشريط العلوي: اسم مختصر و مش بيزق التصميم */
 #authBtn{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 14px;min-height:44px;line-height:44px}
 @media(max-width:400px){#authBtn{max-width:88px;padding:0 10px;font-size:13px}}
+/* على الموبايل بنعرض "دخول" بس من أول رسمة الصفحة، من غير ما نستنى الجافاسكريبت:
+   كان النص الطويل بيتقص لـ"دخول /…" لحد ما auth/me ترجع، و لو الطلب فشل يفضل مقصوص */
+#authBtn .ab-short{display:none}
+@media(max-width:559px){#authBtn .ab-wide{display:none}#authBtn .ab-short{display:inline}}
